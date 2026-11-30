@@ -116,9 +116,11 @@
         .detail-group textarea { resize: vertical; min-height: 60px; }
         .detail-group input::placeholder { color: #94a3b8; }
 
-        .participating-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
-        .participating-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
-        .participating-toggle label { font-size: 0.85rem; font-weight: 600; color: var(--primary); cursor: pointer; margin: 0; }
+        .participation-select { padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
+        .participation-select select { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+
+        .results-section { background: #f0fdf4; border: 1px solid #86efac; border-radius: 4px; padding: 12px; margin-top: 12px; }
+        .results-section h4 { margin: 0 0 10px 0; font-size: 0.85rem; color: #15803d; font-weight: 700; }
 
         .seasonality-badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 4px; font-weight: 700; font-size: 0.8rem; margin-bottom: 15px; width: 100%; }
         .season-high { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
@@ -170,7 +172,6 @@
         .participating-yes { color: #15803d; font-weight: 700; }
         .participating-no { color: #94a3b8; font-weight: 700; }
 
-        /* Tooltip */
         .g-cell.name-col { position: relative; }
         .g-cell.name-col:hover .tooltip { display: block; }
         .tooltip { display: none; position: absolute; left: 100%; top: 0; background: var(--primary); color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 400; z-index: 100; margin-left: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); max-width: 320px; white-space: normal; line-height: 1.4; }
@@ -227,7 +228,6 @@
         </div>
     </div>
 
-    <!-- PLAN TAB -->
     <div id="planTab">
         <div class="controls">
             <div class="form-group">
@@ -287,7 +287,6 @@
         </div>
     </div>
 
-    <!-- TODO TAB -->
     <div id="todoTab" class="hidden">
         <div style="margin-bottom: 15px; padding: 12px 15px; background: var(--card-bg); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 0.8rem; color: var(--text-light);">
             <strong style="color: var(--primary);">Как работает:</strong> Все задачи из чек-листов событий собраны здесь. Задачи с дедлайном менее 4 дней подсвечены красным. Клик по задаче переключает статус. Нажмите 🗑 для удаления задачи.
@@ -335,22 +334,19 @@
         </div>
     </div>
 
-    <!-- RESULTS TAB -->
     <div id="resultsTab" class="hidden">
         <div style="background: var(--card-bg); padding: 15px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
             <h3 style="margin-top:0; color: var(--primary); font-size: 1rem;">Выполненные мероприятия</h3>
-            <p style="color: var(--text-light); font-size: 0.8rem; margin-bottom: 15px;">События со статусом "Выполнен".</p>
+            <p style="color: var(--text-light); font-size: 0.8rem; margin-bottom: 15px;">События со статусом "Участвовали".</p>
             <table class="results-table" id="resultsTable">
                 <thead>
                     <tr>
                         <th>Название</th>
                         <th>Место</th>
-                        <th>Категория</th>
                         <th>Период</th>
-                        <th>Участие</th>
-                        <th>Бюджет</th>
-                        <th>Итоговые показатели</th>
-                        <th>Комментарий</th>
+                        <th>Контакты</th>
+                        <th>База</th>
+                        <th>Результат</th>
                     </tr>
                 </thead>
                 <tbody id="resultsBody"></tbody>
@@ -369,9 +365,14 @@
             <input type="hidden" id="eventId">
             <div id="seasonalityBadge" class="seasonality-badge"></div>
             
-            <div class="participating-toggle">
-                <input type="checkbox" id="fParticipating">
-                <label for="fParticipating">Участвуем в мероприятии</label>
+            <div class="participation-select">
+                <label style="display:block; font-size:0.65rem; font-weight:700; color:var(--text-light); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.5px;">Статус участия</label>
+                <select id="fParticipation">
+                    <option value="planning">Планируем участвовать</option>
+                    <option value="visiting">Посещаем</option>
+                    <option value="participated">Участвовали</option>
+                    <option value="not-participating">Не участвуем</option>
+                </select>
             </div>
 
             <div class="detail-grid">
@@ -430,7 +431,6 @@
                         <option value="На согласовании">На согласовании</option>
                         <option value="В работе">В работе</option>
                         <option value="Выполнен">Выполнен</option>
-                        <option value="Не участвуем">Не участвуем</option>
                     </select>
                 </div>
                 <div class="detail-group full">
@@ -439,6 +439,24 @@
                     <div class="checklist-add">
                         <input type="text" id="newTaskInput" placeholder="Новая задача..." onkeypress="if(event.key==='Enter') addTaskFromInput()">
                         <button onclick="addTaskFromInput()">+ Добавить</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="resultsFields" class="results-section hidden">
+                <h4>📊 Результаты мероприятия</h4>
+                <div class="detail-grid">
+                    <div class="detail-group">
+                        <label>Количество собранных контактов</label>
+                        <input type="number" id="fContactsCount" placeholder="0">
+                    </div>
+                    <div class="detail-group">
+                        <label>Ссылка на базу контактов</label>
+                        <input type="text" id="fContactsLink" placeholder="https://...">
+                    </div>
+                    <div class="detail-group full">
+                        <label>Результат мероприятия</label>
+                        <textarea id="fResultsText" placeholder="Опишите итоги, ключевые контакты, достигнутые договорённости..."></textarea>
                     </div>
                 </div>
             </div>
@@ -466,52 +484,12 @@
     };
 
     let events = [
-        { id: 1, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Paris Déco Off", dateStart: "2027-01-14", dateEnd: "2027-01-17", location: "Франция, Париж", goal: "Ярмарка тканей и обоев ведущих домов интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика (перелёт, отель)", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 2, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet", dateStart: "2027-01-15", dateEnd: "2027-01-19", location: "Франция, Париж, Paris Nord Villepinte", goal: "Главная европейская ярмарка интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 250000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 3, section: "5", subcategory: "Отраслевые выставки и форумы", name: "imm cologne", dateStart: "2027-01-20", dateEnd: "2027-01-23", location: "Германия, Кёльн, Koelnmesse", goal: "B2B-выставка мебели и интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 180000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 4, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MILANO HOME", dateStart: "2027-01-22", dateEnd: "2027-01-25", location: "Италия, Милан", goal: "Мировое событие в сегменте товаров для дома", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 5, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stockholm Furniture & Light Fair", dateStart: "2027-02-03", dateEnd: "2027-02-07", location: "Швеция, Стокгольм", goal: "Главная платформа скандинавского дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 220000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 6, section: "5", subcategory: "Отраслевые выставки и форумы", name: "ARTDOM. Sense Sensory", dateStart: "2027-02-19", dateEnd: "2027-02-21", location: "Москва, Крокус Экспо", goal: "Международная выставка мебели и интерьерных решений", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 7, section: "5", subcategory: "Отраслевые выставки и форумы", name: "YugBuild", dateStart: "2027-02-25", dateEnd: "2027-02-28", location: "Россия, Краснодар", goal: "Выставка дизайнеров юга России", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 8, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Rosbuild", dateStart: "2027-03-04", dateEnd: "2027-03-06", location: "Москва, Тимирязев Центр", goal: "Строительные и отделочные материалы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 9, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stylish Home", dateStart: "2027-03-17", dateEnd: "2027-03-19", location: "Москва, Крокус Экспо", goal: "Предметное наполнение интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 10, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XX форум Дизайнеры и архитекторы", dateStart: "2027-03-20", dateEnd: "2027-03-20", location: "СПб, LOFT HALL", goal: "Юбилейный профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 30000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 11, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MosBuild", dateStart: "2027-03-31", dateEnd: "2027-04-03", location: "Москва", goal: "Крупнейшая строительно-интерьерная выставка", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 400000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 12, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Арт Россия / Cosmoscow", dateStart: "2027-04-02", dateEnd: "2027-04-05", location: "Москва", goal: "Ярмарка современного искусства", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 13, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Ростов-на-Дону", dateStart: "2027-04-08", dateEnd: "2027-04-10", location: "Ростов-на-Дону", goal: "Российские дни дизайна и архитектуры", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 14, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Design&Decor СПб", dateStart: "2027-04-14", dateEnd: "2027-04-16", location: "СПб, ЭКСПОФОРУМ", goal: "Интерьерная выставка Северо-Запад", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 15, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Salone del Mobile.Milano", dateStart: "2027-04-21", dateEnd: "2027-04-26", location: "Милан, Fiera Milano Rho", goal: "Главное мировое мебельное событие", participating: true, role: "Посетители (профдни)", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 16, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Build Ural + Ural Design Space", dateStart: "2027-04-21", dateEnd: "2027-04-23", location: "Екатеринбург-Экспо", goal: "Строительная выставка с форумом", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 17, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Минск", dateStart: "2027-05-13", dateEnd: "2027-05-15", location: "Минск, Беларусь", goal: "Белорусские дни дизайна", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 90000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 18, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXII форум Дизайнеры и архитекторы", dateStart: "2027-05-15", dateEnd: "2027-05-15", location: "Москва, Ленинская Слобода 26", goal: "Кейсы, панельные дискуссии", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 19, section: "5", subcategory: "Отраслевые выставки и форумы", name: "АРХ Москва", dateStart: "2027-05-27", dateEnd: "2027-05-30", location: "Москва, Гостиный двор", goal: "Главный архитектурно-дизайнерский форум", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 20, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Московская неделя интерьера (МНИИД)", dateStart: "2027-05-20", dateEnd: "2027-05-25", location: "Москва", goal: "Отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 21, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Краснодар", dateStart: "2027-06-03", dateEnd: "2027-06-05", location: "Краснодар", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 22, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Open Village", dateStart: "2027-07-16", dateEnd: "2027-08-09", location: "Москва", goal: "Выставка-испытание: 25 готовых домов", participating: true, role: "Посетители", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 23, section: "5", subcategory: "Отраслевые выставки и форумы", name: "VIII Московская неделя дизайна", dateStart: "2027-08-13", dateEnd: "2027-08-16", location: "Москва, ЦВЗ Манеж", goal: "Выставка, маркет, лекции", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 150000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 24, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet + Paris Design Week", dateStart: "2027-09-08", dateEnd: "2027-09-11", location: "Париж, Франция", goal: "500 участников, 320 площадок", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 25, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Казань", dateStart: "2027-09-09", dateEnd: "2027-09-11", location: "Казань", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 26, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Санкт-Петербург", dateStart: "2027-09-23", dateEnd: "2027-09-25", location: "Санкт-Петербург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 27, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Русский дом", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Москва, Гостиный двор", goal: "Выставка отечественных производителей", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 120000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 28, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Самара", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Самара", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 29, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Decorex International", dateStart: "2027-10-11", dateEnd: "2027-10-14", location: "Лондон, Olympia London", goal: "Главная британская выставка люксовых интерьеров", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 280000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 30, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Venice Design Week", dateStart: "2027-10-11", dateEnd: "2027-10-19", location: "Венеция, Италия", goal: "Выставки, конференции, мастер-классы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 31, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Уфа", dateStart: "2027-10-15", dateEnd: "2027-10-17", location: "Уфа", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Уточнить даты", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 32, section: "5", subcategory: "Отраслевые выставки и форумы", name: "City Build Russia", dateStart: "2027-10-28", dateEnd: "2027-10-29", location: "СПб, Севкабель Порт", goal: "Практическое отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 33, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Нижний Новгород", dateStart: "2027-11-11", dateEnd: "2027-11-13", location: "Нижний Новгород", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 34, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Екатеринбург", dateStart: "2027-11-17", dateEnd: "2027-11-19", location: "Екатеринбург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 35, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Конференция для дизайнеров", dateStart: "2027-11-12", dateEnd: "2027-11-12", location: "Москва", goal: "Конференция для дизайнеров и поставщиков", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 36, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXIII форум Дизайнеры и архитекторы", dateStart: "2027-11-25", dateEnd: "2027-11-25", location: "Москва, LOFT HALL", goal: "Профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 37, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Гала-форум Russian Interior Week", dateStart: "2027-11-28", dateEnd: "2027-11-28", location: "Москва", goal: "Дизайнер 2027: человек, бизнес, влияние", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 38, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Серия событий Expomap", dateStart: "2027-11-25", dateEnd: "2027-11-29", location: "Москва", goal: "Серия интерьерных событий", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 39, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Мебель, фурнитура и обивочные материалы", dateStart: "2027-11-23", dateEnd: "2027-11-26", location: "Москва", goal: "37-я международная выставка", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 40, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Woodex 2026", dateStart: "2027-12-01", dateEnd: "2027-12-04", location: "Москва", goal: "20-я юбилейная выставка деревообработки", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 41, section: "5", subcategory: "Отраслевые выставки и форумы", name: "IX фестиваль Лучший Интерьер 2026", dateStart: "2027-12-15", dateEnd: "2027-12-17", location: "Москва, Гостиный двор", goal: "Тема СО-ЗВЕЗДИЕ", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" }
+        { id: 1, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Paris Déco Off", dateStart: "2027-01-14", dateEnd: "2027-01-17", location: "Франция, Париж", goal: "Ярмарка тканей и обоев ведущих домов интерьера", participation: "planning", role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика (перелёт, отель)", done: false}], budget: 200000, kpi: "", status: "На согласовании", contactsCount: 0, contactsLink: "", resultsText: "" },
+        { id: 2, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet", dateStart: "2027-01-15", dateEnd: "2027-01-19", location: "Франция, Париж, Paris Nord Villepinte", goal: "Главная европейская ярмарка интерьерного дизайна", participation: "planning", role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 250000, kpi: "", status: "На согласовании", contactsCount: 0, contactsLink: "", resultsText: "" }
     ];
 
     let currentChecklist = [];
 
-    // === АВТОСОХРАНЕНИЕ ===
     function saveToStorage() {
         try {
             localStorage.setItem('decortier_events_2027', JSON.stringify(events));
@@ -659,6 +637,18 @@
         }
     }
 
+    function toggleResultsFields() {
+        const participation = document.getElementById('fParticipation').value;
+        const resultsFields = document.getElementById('resultsFields');
+        if (participation === 'participated') {
+            resultsFields.classList.remove('hidden');
+        } else {
+            resultsFields.classList.add('hidden');
+        }
+    }
+
+    document.getElementById('fParticipation').addEventListener('change', toggleResultsFields);
+
     function renderGantt() {
         try {
             const month = document.getElementById('filterMonth').value;
@@ -731,9 +721,16 @@
                     nameCell.style.cursor = 'pointer';
                     nameCell.onclick = () => openModal(ev.id);
                     
-                    const participatingBadge = ev.participating 
-                        ? '<div class="event-participating" style="color:#15803d;">✓ Участвуем</div>' 
-                        : '<div class="event-participating" style="color:#94a3b8;">✗ Не участвуем</div>';
+                    const participationLabels = {
+                        'planning': '📋 Планируем',
+                        'visiting': '👁 Посещаем',
+                        'participated': '✅ Участвовали',
+                        'not-participating': '❌ Не участвуем'
+                    };
+                    
+                    const participatingBadge = ev.participation !== 'not-participating'
+                        ? `<div class="event-participating" style="color:#15803d;">${participationLabels[ev.participation] || '📋 Планируем'}</div>` 
+                        : '<div class="event-participating" style="color:#94a3b8;">❌ Не участвуем</div>';
                     
                     nameCell.innerHTML = `
                         <div class="event-name" title="${escapeHtml(ev.name)}">${escapeHtml(ev.name)}</div>
@@ -754,7 +751,7 @@
                         if (day <= daysInMonth) {
                             const currentDate = new Date(year, (month === 'all' ? evMonth - 1 : parseInt(month) - 1), day);
                             if (currentDate >= evStart && currentDate <= evEnd) {
-                                if (!ev.participating) {
+                                if (ev.participation === 'not-participating') {
                                     dayCell.classList.add('day-no');
                                 } else {
                                     dayCell.classList.add('day-active');
@@ -798,9 +795,9 @@
             return true;
         });
 
-        const budgetPlan = filteredEvents.filter(ev => ev.participating).reduce((sum, ev) => sum + (parseInt(ev.budget) || 0), 0);
+        const budgetPlan = filteredEvents.filter(ev => ev.participation !== 'not-participating').reduce((sum, ev) => sum + (parseInt(ev.budget) || 0), 0);
         const budgetFact = filteredEvents.filter(ev => ev.status === 'Выполнен').reduce((sum, ev) => sum + (parseInt(ev.budget) || 0), 0);
-        const participatingCount = filteredEvents.filter(ev => ev.participating).length;
+        const participatingCount = filteredEvents.filter(ev => ev.participation !== 'not-participating').length;
         const count = filteredEvents.length;
 
         document.getElementById('kpiBudgetPlan').innerText = budgetPlan.toLocaleString('ru-RU') + ' ₽';
@@ -831,8 +828,11 @@
             document.getElementById('fRole').value = ev.role || '';
             document.getElementById('fGoal').value = ev.goal;
             document.getElementById('fBudget').value = ev.budget;
-            document.getElementById('fParticipating').checked = ev.participating !== false;
+            document.getElementById('fParticipation').value = ev.participation || 'planning';
             document.getElementById('fStatus').value = ev.status;
+            document.getElementById('fContactsCount').value = ev.contactsCount || 0;
+            document.getElementById('fContactsLink').value = ev.contactsLink || '';
+            document.getElementById('fResultsText').value = ev.resultsText || '';
             updateStatusColor(document.getElementById('fStatus'));
 
             if (Array.isArray(ev.checklist)) {
@@ -850,6 +850,7 @@
             seasonBadge.innerHTML = `<div><div style="font-size:0.9rem;">📈 ${sData.text}</div><div style="font-size:0.7rem; font-weight:400; margin-top:2px;">${sData.desc}</div></div>`;
             
             updateDateIndicator();
+            toggleResultsFields();
         } else {
             document.getElementById('modalTitle').innerText = 'Новое событие';
             document.getElementById('eventId').value = '';
@@ -862,8 +863,11 @@
             document.getElementById('fDateEnd').value = '';
             document.getElementById('fSection').value = "5";
             updateSubcategorySelect();
-            document.getElementById('fParticipating').checked = true;
+            document.getElementById('fParticipation').value = 'planning';
             document.getElementById('fStatus').value = 'На согласовании';
+            document.getElementById('fContactsCount').value = 0;
+            document.getElementById('fContactsLink').value = '';
+            document.getElementById('fResultsText').value = '';
             updateStatusColor(document.getElementById('fStatus'));
             currentChecklist = [];
             renderChecklist();
@@ -874,6 +878,7 @@
             seasonBadge.innerHTML = `<div><div style="font-size:0.9rem;">📈 ${sData.text}</div><div style="font-size:0.7rem; font-weight:400; margin-top:2px;">${sData.desc}</div></div>`;
             
             updateDateIndicator();
+            toggleResultsFields();
         }
         modal.classList.add('active');
     }
@@ -894,8 +899,11 @@
             const role = document.getElementById('fRole').value;
             const goal = document.getElementById('fGoal').value;
             const budget = document.getElementById('fBudget').value || 0;
-            const participating = document.getElementById('fParticipating').checked;
+            const participation = document.getElementById('fParticipation').value;
             const status = document.getElementById('fStatus').value;
+            const contactsCount = parseInt(document.getElementById('fContactsCount').value) || 0;
+            const contactsLink = document.getElementById('fContactsLink').value;
+            const resultsText = document.getElementById('fResultsText').value;
 
             if (!name) {
                 showToast('Заполните название события', 'error');
@@ -925,20 +933,19 @@
                 location: location,
                 role: role,
                 goal: goal,
-                participating: participating,
+                participation: participation,
                 checklist: JSON.parse(JSON.stringify(currentChecklist)),
                 budget: parseInt(budget) || 0,
                 kpi: "",
                 status: status,
-                results: "",
-                comment: ""
+                contactsCount: contactsCount,
+                contactsLink: contactsLink,
+                resultsText: resultsText
             };
 
             if (id) {
                 const index = events.findIndex(e => e.id === parseInt(id));
                 if (index !== -1) {
-                    newEvent.results = events[index].results || "";
-                    newEvent.comment = events[index].comment || "";
                     events[index] = newEvent;
                 }
             } else {
@@ -970,9 +977,10 @@
             ...ev, 
             id: Date.now(), 
             name: ev.name + ' (Копия)', 
-            status: 'На согласовании', 
-            results: "", 
-            comment: "", 
+            status: 'На согласовании',
+            contactsCount: 0,
+            contactsLink: '',
+            resultsText: '',
             checklist: JSON.parse(JSON.stringify(ev.checklist || [])) 
         };
         events.push(newEv);
@@ -1003,7 +1011,6 @@
         if (select.value === 'На согласовании') select.classList.add('status-na');
         else if (select.value === 'В работе') select.classList.add('status-wip');
         else if (select.value === 'Выполнен') select.classList.add('status-done');
-        else if (select.value === 'Не участвуем') select.classList.add('status-no');
     }
 
     document.getElementById('fStatus').addEventListener('change', function() {
@@ -1156,27 +1163,25 @@
             if (!tbody) return;
             tbody.innerHTML = '';
             
-            const completedEvents = events.filter(ev => ev.status === 'Выполнен');
+            const completedEvents = events.filter(ev => ev.participation === 'participated');
             
             if (completedEvents.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-light); padding:20px;">Нет выполненных событий</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-light); padding:20px;">Нет мероприятий со статусом "Участвовали"</td></tr>';
                 return;
             }
 
             completedEvents.forEach(ev => {
                 const row = document.createElement('tr');
-                const participatingText = ev.participating 
-                    ? '<span class="participating-yes">✓ Участвуем</span>' 
-                    : '<span class="participating-no">✗ Не участвуем</span>';
+                const contactsLink = ev.contactsLink 
+                    ? `<a href="${ev.contactsLink}" target="_blank" style="color:var(--accent);">Открыть базу</a>` 
+                    : '—';
                 row.innerHTML = `
                     <td><strong>${ev.name}</strong><br><span style="font-size:0.7rem; color:var(--text-light);">${ev.role || ''}</span></td>
                     <td style="font-size:0.75rem; color:var(--text-main);">${ev.location || '—'}</td>
-                    <td>${categories[ev.section].subcategories.find(s => s === ev.subcategory) || ev.subcategory}</td>
                     <td>${ev.dateStart} — ${ev.dateEnd}</td>
-                    <td>${participatingText}</td>
-                    <td>${parseInt(ev.budget).toLocaleString('ru-RU')} ₽</td>
-                    <td><div class="editable-cell" contenteditable="true" onblur="updateResult(${ev.id}, 'results', this.innerText)">${ev.results || 'Добавить...'}</div></td>
-                    <td><div class="editable-cell" contenteditable="true" onblur="updateResult(${ev.id}, 'comment', this.innerText)" style="background:#f0f9ff; border-color:#93c5fd;">${ev.comment || 'Добавить...'}</div></td>
+                    <td><strong>${ev.contactsCount || 0}</strong> контактов</td>
+                    <td>${contactsLink}</td>
+                    <td><div class="editable-cell" contenteditable="true" onblur="updateResult(${ev.id}, 'resultsText', this.innerText)">${ev.resultsText || 'Добавить результат...'}</div></td>
                 `;
                 tbody.appendChild(row);
             });
@@ -1194,10 +1199,11 @@
     }
 
     function exportToCSV() {
-        let csv = ['Раздел;Подкатегория;Название;Начало;Окончание;Место;Роль;Цель;Участвуем;Что готовим;Бюджет;Статус;Итоги;Комментарий'];
+        let csv = ['Раздел;Подкатегория;Название;Начало;Окончание;Место;Роль;Цель;Статус участия;Что готовим;Бюджет;Статус;Контакты;Ссылка на базу;Результат'];
         events.forEach(ev => {
             const checklistText = (ev.checklist || []).map(t => `${t.text}${t.done ? ' [✓]' : ''}`).join(' | ');
-            const row = [`"${categories[ev.section].name}"`, `"${ev.subcategory}"`, `"${ev.name}"`, `"${ev.dateStart}"`, `"${ev.dateEnd}"`, `"${(ev.location || '').replace(/"/g, '""')}"`, `"${(ev.role || '').replace(/"/g, '""')}"`, `"${ev.goal}"`, `"${ev.participating ? 'Да' : 'Нет'}"`, `"${checklistText.replace(/"/g, '""')}"`, `"${ev.budget}"`, `"${ev.status}"`, `"${(ev.results || '').replace(/"/g, '""')}"`, `"${(ev.comment || '').replace(/"/g, '""')}"`];
+            const participationLabels = {'planning': 'Планируем', 'visiting': 'Посещаем', 'participated': 'Участвовали', 'not-participating': 'Не участвуем'};
+            const row = [`"${categories[ev.section].name}"`, `"${ev.subcategory}"`, `"${ev.name}"`, `"${ev.dateStart}"`, `"${ev.dateEnd}"`, `"${(ev.location || '').replace(/"/g, '""')}"`, `"${(ev.role || '').replace(/"/g, '""')}"`, `"${ev.goal}"`, `"${participationLabels[ev.participation] || 'Планируем'}"`, `"${checklistText.replace(/"/g, '""')}"`, `"${ev.budget}"`, `"${ev.status}"`, `"${ev.contactsCount || 0}"`, `"${(ev.contactsLink || '').replace(/"/g, '""')}"`, `"${(ev.resultsText || '').replace(/"/g, '""')}"`];
             csv.push(row.join(';'));
         });
         
@@ -1215,7 +1221,6 @@
         if (e.target === this) closeModal();
     });
 
-    // Загрузка сохранённых данных и первичный рендер
     loadFromStorage();
     updateSubcategoryFilter();
     renderGantt();
