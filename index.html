@@ -20,7 +20,7 @@
         }
         * { box-sizing: border-box; outline: none; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 15px; line-height: 1.5; font-size: 14px; }
-        .container { max-width: 1500px; margin: 0 auto; }
+        .container { max-width: 1600px; margin: 0 auto; }
         
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
         .header h1 { margin: 0; font-size: 1.1rem; color: var(--primary); font-weight: 700; }
@@ -65,10 +65,10 @@
         .gantt-legend span { display:flex; align-items:center; gap:3px; }
         .legend-dot { width: 6px; height: 6px; border-radius: 1px; }
         
-        .gantt-container { overflow-x: auto; max-height: 600px; }
-        .gantt-grid { display: grid; grid-template-columns: 220px repeat(31, 30px) 90px; min-width: max-content; }
+        .gantt-container { overflow-x: auto; max-height: 700px; }
+        .gantt-grid { display: grid; grid-template-columns: 320px repeat(31, 32px) 100px; min-width: max-content; }
         
-        .g-cell { height: 30px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); padding: 0 4px; }
+        .g-cell { height: 52px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); padding: 0 4px; }
         .g-cell.header { font-weight: 700; color: var(--primary); background: #f8fafc; position: sticky; top: 0; z-index: 10; height: 26px; }
         .g-cell.name-col { justify-content: flex-start; padding-left: 10px; font-weight: 600; color: var(--primary); position: sticky; left: 0; background: white; z-index: 5; border-right: 2px solid var(--border); font-size: 0.75rem; overflow: hidden; }
         .g-cell.header.name-col { z-index: 15; background: #f1f5f9; }
@@ -76,16 +76,15 @@
         .g-cell.header.budget-col { z-index: 15; background: #f1f5f9; }
         .g-cell.day-cell { cursor: pointer; transition: 0.15s; }
         .g-cell.day-cell:hover { filter: brightness(0.95); }
-        .g-cell.day-high { background: #ef4444; color: white; }
-        .g-cell.day-med { background: #3b82f6; color: white; }
-        .g-cell.day-low { background: #94a3b8; color: white; }
+        .g-cell.day-active { background: var(--accent); color: white; }
         .g-cell.day-no { background: #f1f5f9; color: #94a3b8; }
 
         .section-header { grid-column: 1 / -1; background: #f1f5f9; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); display: flex; align-items: center; height: 28px; }
         .section-header .section-num { color: var(--accent); margin-right: 6px; }
 
-        .event-name { font-size: 0.75rem; font-weight: 600; color: var(--primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-        .event-sub { font-size: 0.6rem; color: var(--accent); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .event-name { font-size: 0.82rem; font-weight: 600; color: var(--primary); line-height: 1.2; max-height: 2.4em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 100%; }
+        .event-sub { font-size: 0.65rem; color: var(--accent); font-weight: 400; line-height: 1.1; max-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+        .event-participating { font-size: 0.6rem; margin-top: 2px; }
 
         .todo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
         .todo-column { background: var(--card-bg); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 15px; }
@@ -170,6 +169,11 @@
 
         .participating-yes { color: #15803d; font-weight: 700; }
         .participating-no { color: #94a3b8; font-weight: 700; }
+
+        /* Tooltip */
+        .g-cell.name-col { position: relative; }
+        .g-cell.name-col:hover .tooltip { display: block; }
+        .tooltip { display: none; position: absolute; left: 100%; top: 0; background: var(--primary); color: white; padding: 8px 12px; border-radius: 4px; font-size: 0.75rem; font-weight: 400; z-index: 100; margin-left: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); max-width: 320px; white-space: normal; line-height: 1.4; }
 
         @media print {
             .controls, .btn-group, .modal-overlay, .btn-icon, .tabs, .toast, .todo-filters { display: none !important; }
@@ -273,9 +277,7 @@
             <div class="gantt-header-info">
                 <h3 id="ganttTitle">Апрель 2027</h3>
                 <div class="gantt-legend">
-                    <span><div class="legend-dot" style="background:#ef4444;"></div> Пик (×1.5)</span>
-                    <span><div class="legend-dot" style="background:#3b82f6;"></div> Средний (×1.0)</span>
-                    <span><div class="legend-dot" style="background:#94a3b8;"></div> Спад (×0.6)</span>
+                    <span><div class="legend-dot" style="background:var(--accent);"></div> Участвуем</span>
                     <span><div class="legend-dot" style="background:#f1f5f9; border:1px solid #cbd5e1;"></div> Не участвуем</span>
                 </div>
             </div>
@@ -465,49 +467,68 @@
 
     let events = [
         { id: 1, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Paris Déco Off", dateStart: "2027-01-14", dateEnd: "2027-01-17", location: "Франция, Париж", goal: "Ярмарка тканей и обоев ведущих домов интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика (перелёт, отель)", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 2, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet", dateStart: "2027-01-15", dateEnd: "2027-01-19", location: "Франция, Париж, Paris Nord Villepinte", goal: "Главная европейская ярмарка интерьерного дизайна; тема 'Past Reveals Future', дизайнер года — Гарри Нуриев", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Изучить программу", done: false}], budget: 250000, kpi: "", status: "На согласовании", results: "", comment: "2 300+ брендов, ~70 000 посетителей" },
-        { id: 3, section: "5", subcategory: "Отраслевые выставки и форумы", name: "imm cologne", dateStart: "2027-01-20", dateEnd: "2027-01-23", location: "Германия, Кёльн, Koelnmesse, Messeplatz 1", goal: "B2B-выставка мебели и интерьерного дизайна, 'World of Interiors'; старт мебельного года в Европе", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 180000, kpi: "", status: "На согласовании", results: "", comment: "~300+ компаний из 25 стран" },
-        { id: 4, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MILANO HOME", dateStart: "2027-01-22", dateEnd: "2027-01-25", location: "Италия, Милан", goal: "Крупное мировое событие в сегменте товаров для дома", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 5, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stockholm Furniture & Light Fair", dateStart: "2027-02-03", dateEnd: "2027-02-07", location: "Швеция, Стокгольм, Stockholmsmässan", goal: "Главная платформа скандинавского дизайна: мебель, свет, архитектура; после 2026-го — биеннале", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 220000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 6, section: "5", subcategory: "Отраслевые выставки и форумы", name: "ARTDOM. Sense Sensory", dateStart: "2027-02-19", dateEnd: "2027-02-21", location: "Россия, Москва, МВЦ 'Крокус Экспо', пав. 2", goal: "Международная выставка мебели, интерьерных решений и искусства; 450+ брендов из 19 стран, форум для девелоперов, конкурс ARTDOM Talents", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}, {text: "Подготовить экспозицию", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 7, section: "5", subcategory: "Отраслевые выставки и форумы", name: "YugBuild", dateStart: "2027-02-25", dateEnd: "2027-02-28", location: "Россия, Краснодар", goal: "Выставка дизайнеров и строительная площадка юга России", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 8, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Rosbuild", dateStart: "2027-03-04", dateEnd: "2027-03-06", location: "Россия, Москва, ВК 'Тимирязев Центр'", goal: "Строительные и отделочные материалы, технологии; 140+ участников, связь дизайна и стройки", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 9, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stylish Home. Objects & Tableware", dateStart: "2027-03-17", dateEnd: "2027-03-19", location: "Россия, Москва, 'Крокус Экспо'", goal: "Международный промышленный фестиваль предметного наполнения интерьера: посуда, декор стола, текстиль, свет", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 10, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XX форум 'Дизайнеры и архитекторы'", dateStart: "2027-03-20", dateEnd: "2027-03-20", location: "Россия, Санкт-Петербург, LOFT HALL, Арсенальная наб., 1", goal: "Юбилейный профессиональный форум, 600+ участников, бесплатно по регистрации", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 30000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 11, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MosBuild", dateStart: "2027-03-31", dateEnd: "2027-04-03", location: "Россия, Москва", goal: "Крупнейшая строительно-интерьерная выставка России и Восточной Европы: материалы, сантехника, свет, мебель; ~80 000 посетителей", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}, {text: "Подготовить экспозицию", done: false}], budget: 400000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 12, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Арт Россия / Cosmoscow Art Fair", dateStart: "2027-04-02", dateEnd: "2027-04-05", location: "Россия, Москва", goal: "Ярмарка современного искусства, источник арт-объектов для интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 13, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА (Российские дни дизайна и архитектуры)", dateStart: "2027-04-08", dateEnd: "2027-04-10", location: "Россия, Ростов-на-Дону", goal: "Выставка + форум: лекции, мастер-классы, новинки отделочных материалов и мебели", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 14, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Design&Decor", dateStart: "2027-04-14", dateEnd: "2027-04-16", location: "Россия, Санкт-Петербург, ЭКСПОФОРУМ", goal: "Интерьерная выставка с фокусом на Северо-Запад", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 15, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Salone del Mobile.Milano (iSaloni)", dateStart: "2027-04-21", dateEnd: "2027-04-26", location: "Италия, Милан, Fiera Milano Rho", goal: "Главное мировое мебельное событие: ~2 000 брендов из 32 стран; EuroCucina, биеннале ванных, Salone Raritas/Contract; параллельно Milan Design Week", participating: true, role: "Посетители (профдни 21–24.04)", checklist: [{text: "Аккредитация на профдни", done: false}, {text: "Логистика (перелёт, отель)", done: false}, {text: "Составить маршрут по брендам", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "Публика 25–26.04" },
-        { id: 16, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Build Ural + Ural Design Space", dateStart: "2027-04-21", dateEnd: "2027-04-23", location: "Россия, Екатеринбург, МВЦ 'Екатеринбург-Экспо'", goal: "Строительная выставка с форумом дизайнеров и архитекторов", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 17, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-05-13", dateEnd: "2027-05-15", location: "Беларусь, Минск", goal: "Белорусские дни дизайна и архитектуры", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 90000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 18, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXII форум 'Дизайнеры и архитекторы'", dateStart: "2027-05-15", dateEnd: "2027-05-15", location: "Россия, Москва, ул. Ленинская Слобода, 26 (залы MONTBLANC/BLADE)", goal: "Кейсы, панельные дискуссии, выставочная зона брендов и поставщиков", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 19, section: "5", subcategory: "Отраслевые выставки и форумы", name: "АРХ Москва", dateStart: "2027-05-27", dateEnd: "2027-05-30", location: "Россия, Москва, 'Гостиный двор'", goal: "Главный архитектурно-дизайнерский форум страны; куратор Тимур Башкаев, тема 'Идеал'; ~50 000 гостей", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 20, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Московская неделя интерьера и дизайна (МНИИД)", dateStart: "2027-05-20", dateEnd: "2027-05-25", location: "Россия, Москва", goal: "Отраслевое событие производителей мебели и материалов", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "Даты уточняются" },
-        { id: 21, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-06-03", dateEnd: "2027-06-05", location: "Россия, Краснодар", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 22, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Open Village", dateStart: "2027-07-16", dateEnd: "2027-08-09", location: "Россия, Москва", goal: "Выставка-испытание: 25 готовых домов, строительные технологии и архитектурные стили", participating: true, role: "Посетители", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 23, section: "5", subcategory: "Отраслевые выставки и форумы", name: "VIII Московская неделя интерьера и дизайна", dateStart: "2027-08-13", dateEnd: "2027-08-16", location: "Россия, Москва, ЦВЗ 'Манеж', ул. Моховая, 18", goal: "Выставка, маркет, лекции, мастер-классы, деловая программа", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 150000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 24, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet (сентябрьский выпуск) + Paris Design Week", dateStart: "2027-09-08", dateEnd: "2027-09-11", location: "Франция, Париж", goal: "500 участников, 320 площадок по городу (Марэ, Сен-Жермен, Опера, Бастилия)", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 25, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-09-09", dateEnd: "2027-09-11", location: "Россия, Казань", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 26, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-09-23", dateEnd: "2027-09-25", location: "Россия, Санкт-Петербург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 27, section: "5", subcategory: "Отраслевые выставки и форумы", name: "'Русский дом'", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Россия, Москва, 'Гостиный двор'", goal: "Выставка отечественных производителей и региональных дизайнеров, русский культурный код в интерьере", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 120000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 28, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Россия, Самара", goal: "Выставка + форум (5-й раз в городе)", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 29, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Decorex International", dateStart: "2027-10-11", dateEnd: "2027-10-14", location: "Великобритания, Лондон, Olympia London", goal: "Главная британская выставка люксовых интерьеров: 280+ брендов, лекции, воркшопы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 280000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 30, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Venice Design Week", dateStart: "2027-10-11", dateEnd: "2027-10-19", location: "Италия, Венеция", goal: "Выставки, конференции, мастер-классы и ярмарка декора по всем направлениям дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 31, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-10-15", dateEnd: "2027-10-17", location: "Россия, Уфа", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Уточнить даты", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "Даты уточняются" },
-        { id: 32, section: "5", subcategory: "Отраслевые выставки и форумы", name: "City Build Russia", dateStart: "2027-10-28", dateEnd: "2027-10-29", location: "Россия, Санкт-Петербург, 'Севкабель Порт'", goal: "Практическое отраслевое событие: материалы, двери, свет, мебель, инженерные решения", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 33, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-11-11", dateEnd: "2027-11-13", location: "Россия, Нижний Новгород", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 34, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА", dateStart: "2027-11-17", dateEnd: "2027-11-19", location: "Россия, Екатеринбург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 35, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Выставка-конференция для дизайнеров интерьера и поставщиков мебели", dateStart: "2027-11-12", dateEnd: "2027-11-12", location: "Россия, Москва", goal: "Конференция для дизайнеров и поставщиков", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 36, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXIII форум 'Дизайнеры и архитекторы'", dateStart: "2027-11-25", dateEnd: "2027-11-25", location: "Россия, Москва, LOFT HALL Loft №2, ул. Ленинская Слобода, 26", goal: "Профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 37, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Гала-форум Russian Interior Week 2026", dateStart: "2027-11-28", dateEnd: "2027-11-28", location: "Россия, Москва", goal: "'Дизайнер 2027: человек, бизнес, влияние'; финансы студии, продажи, продвижение", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 38, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Серия московских интерьерных событий (Expomap)", dateStart: "2027-11-25", dateEnd: "2027-11-29", location: "Россия, Москва", goal: "Серия интерьерных событий", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "Даты уточняются" },
-        { id: 39, section: "5", subcategory: "Отраслевые выставки и форумы", name: "'Мебель, фурнитура и обивочные материалы'", dateStart: "2027-11-23", dateEnd: "2027-11-26", location: "Россия, Москва", goal: "37-я международная выставка (возможен перенос на конец ноября)", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "Возможен перенос" },
-        { id: 40, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Woodex 2026", dateStart: "2027-12-01", dateEnd: "2027-12-04", location: "Россия, Москва", goal: "20-я юбилейная выставка оборудования и материалов для деревообработки и мебельной промышленности", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
-        { id: 41, section: "5", subcategory: "Отраслевые выставки и форумы", name: "IX Всероссийский архитектурный фестиваль 'Лучший Интерьер 2026'", dateStart: "2027-12-15", dateEnd: "2027-12-17", location: "Россия, Москва, ВК 'Гостиный двор'", goal: "Тема 'СО-ЗВЕЗДИЕ', куратор Борис Уборевич-Боровский; объединённая экспозиция 'Лучший интерьер', 'Наша школа', 'Зодчество'", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" }
+        { id: 2, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet", dateStart: "2027-01-15", dateEnd: "2027-01-19", location: "Франция, Париж, Paris Nord Villepinte", goal: "Главная европейская ярмарка интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 250000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 3, section: "5", subcategory: "Отраслевые выставки и форумы", name: "imm cologne", dateStart: "2027-01-20", dateEnd: "2027-01-23", location: "Германия, Кёльн, Koelnmesse", goal: "B2B-выставка мебели и интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 180000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 4, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MILANO HOME", dateStart: "2027-01-22", dateEnd: "2027-01-25", location: "Италия, Милан", goal: "Мировое событие в сегменте товаров для дома", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 5, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stockholm Furniture & Light Fair", dateStart: "2027-02-03", dateEnd: "2027-02-07", location: "Швеция, Стокгольм", goal: "Главная платформа скандинавского дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 220000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 6, section: "5", subcategory: "Отраслевые выставки и форумы", name: "ARTDOM. Sense Sensory", dateStart: "2027-02-19", dateEnd: "2027-02-21", location: "Москва, Крокус Экспо", goal: "Международная выставка мебели и интерьерных решений", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 7, section: "5", subcategory: "Отраслевые выставки и форумы", name: "YugBuild", dateStart: "2027-02-25", dateEnd: "2027-02-28", location: "Россия, Краснодар", goal: "Выставка дизайнеров юга России", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 8, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Rosbuild", dateStart: "2027-03-04", dateEnd: "2027-03-06", location: "Москва, Тимирязев Центр", goal: "Строительные и отделочные материалы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 9, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stylish Home", dateStart: "2027-03-17", dateEnd: "2027-03-19", location: "Москва, Крокус Экспо", goal: "Предметное наполнение интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 10, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XX форум Дизайнеры и архитекторы", dateStart: "2027-03-20", dateEnd: "2027-03-20", location: "СПб, LOFT HALL", goal: "Юбилейный профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 30000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 11, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MosBuild", dateStart: "2027-03-31", dateEnd: "2027-04-03", location: "Москва", goal: "Крупнейшая строительно-интерьерная выставка", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 400000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 12, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Арт Россия / Cosmoscow", dateStart: "2027-04-02", dateEnd: "2027-04-05", location: "Москва", goal: "Ярмарка современного искусства", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 13, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Ростов-на-Дону", dateStart: "2027-04-08", dateEnd: "2027-04-10", location: "Ростов-на-Дону", goal: "Российские дни дизайна и архитектуры", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 14, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Design&Decor СПб", dateStart: "2027-04-14", dateEnd: "2027-04-16", location: "СПб, ЭКСПОФОРУМ", goal: "Интерьерная выставка Северо-Запад", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 15, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Salone del Mobile.Milano", dateStart: "2027-04-21", dateEnd: "2027-04-26", location: "Милан, Fiera Milano Rho", goal: "Главное мировое мебельное событие", participating: true, role: "Посетители (профдни)", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 16, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Build Ural + Ural Design Space", dateStart: "2027-04-21", dateEnd: "2027-04-23", location: "Екатеринбург-Экспо", goal: "Строительная выставка с форумом", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 17, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Минск", dateStart: "2027-05-13", dateEnd: "2027-05-15", location: "Минск, Беларусь", goal: "Белорусские дни дизайна", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 90000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 18, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXII форум Дизайнеры и архитекторы", dateStart: "2027-05-15", dateEnd: "2027-05-15", location: "Москва, Ленинская Слобода 26", goal: "Кейсы, панельные дискуссии", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 19, section: "5", subcategory: "Отраслевые выставки и форумы", name: "АРХ Москва", dateStart: "2027-05-27", dateEnd: "2027-05-30", location: "Москва, Гостиный двор", goal: "Главный архитектурно-дизайнерский форум", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 20, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Московская неделя интерьера (МНИИД)", dateStart: "2027-05-20", dateEnd: "2027-05-25", location: "Москва", goal: "Отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 21, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Краснодар", dateStart: "2027-06-03", dateEnd: "2027-06-05", location: "Краснодар", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 22, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Open Village", dateStart: "2027-07-16", dateEnd: "2027-08-09", location: "Москва", goal: "Выставка-испытание: 25 готовых домов", participating: true, role: "Посетители", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 23, section: "5", subcategory: "Отраслевые выставки и форумы", name: "VIII Московская неделя дизайна", dateStart: "2027-08-13", dateEnd: "2027-08-16", location: "Москва, ЦВЗ Манеж", goal: "Выставка, маркет, лекции", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 150000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 24, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet + Paris Design Week", dateStart: "2027-09-08", dateEnd: "2027-09-11", location: "Париж, Франция", goal: "500 участников, 320 площадок", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 25, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Казань", dateStart: "2027-09-09", dateEnd: "2027-09-11", location: "Казань", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 26, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Санкт-Петербург", dateStart: "2027-09-23", dateEnd: "2027-09-25", location: "Санкт-Петербург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 27, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Русский дом", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Москва, Гостиный двор", goal: "Выставка отечественных производителей", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 120000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 28, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Самара", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Самара", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 29, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Decorex International", dateStart: "2027-10-11", dateEnd: "2027-10-14", location: "Лондон, Olympia London", goal: "Главная британская выставка люксовых интерьеров", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 280000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 30, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Venice Design Week", dateStart: "2027-10-11", dateEnd: "2027-10-19", location: "Венеция, Италия", goal: "Выставки, конференции, мастер-классы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 31, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Уфа", dateStart: "2027-10-15", dateEnd: "2027-10-17", location: "Уфа", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Уточнить даты", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 32, section: "5", subcategory: "Отраслевые выставки и форумы", name: "City Build Russia", dateStart: "2027-10-28", dateEnd: "2027-10-29", location: "СПб, Севкабель Порт", goal: "Практическое отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 33, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Нижний Новгород", dateStart: "2027-11-11", dateEnd: "2027-11-13", location: "Нижний Новгород", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 34, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Екатеринбург", dateStart: "2027-11-17", dateEnd: "2027-11-19", location: "Екатеринбург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 35, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Конференция для дизайнеров", dateStart: "2027-11-12", dateEnd: "2027-11-12", location: "Москва", goal: "Конференция для дизайнеров и поставщиков", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 36, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXIII форум Дизайнеры и архитекторы", dateStart: "2027-11-25", dateEnd: "2027-11-25", location: "Москва, LOFT HALL", goal: "Профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 37, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Гала-форум Russian Interior Week", dateStart: "2027-11-28", dateEnd: "2027-11-28", location: "Москва", goal: "Дизайнер 2027: человек, бизнес, влияние", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 38, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Серия событий Expomap", dateStart: "2027-11-25", dateEnd: "2027-11-29", location: "Москва", goal: "Серия интерьерных событий", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 39, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Мебель, фурнитура и обивочные материалы", dateStart: "2027-11-23", dateEnd: "2027-11-26", location: "Москва", goal: "37-я международная выставка", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 40, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Woodex 2026", dateStart: "2027-12-01", dateEnd: "2027-12-04", location: "Москва", goal: "20-я юбилейная выставка деревообработки", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 41, section: "5", subcategory: "Отраслевые выставки и форумы", name: "IX фестиваль Лучший Интерьер 2026", dateStart: "2027-12-15", dateEnd: "2027-12-17", location: "Москва, Гостиный двор", goal: "Тема СО-ЗВЕЗДИЕ", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" }
     ];
 
     let currentChecklist = [];
+
+    // === АВТОСОХРАНЕНИЕ ===
+    function saveToStorage() {
+        try {
+            localStorage.setItem('decortier_events_2027', JSON.stringify(events));
+        } catch(e) { console.error(e); }
+    }
+
+    function loadFromStorage() {
+        try {
+            const saved = localStorage.getItem('decortier_events_2027');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    events = parsed;
+                }
+            }
+        } catch(e) { console.error(e); }
+    }
 
     function showToast(message, type = 'success') {
         const toast = document.getElementById('toast');
@@ -581,10 +602,10 @@
         });
     }
 
-function toggleTask(idx) {
-    currentChecklist[idx].done = !currentChecklist[idx].done;
-    renderChecklist();
-    saveToStorage();
+    function toggleTask(idx) {
+        currentChecklist[idx].done = !currentChecklist[idx].done;
+        renderChecklist();
+        saveToStorage();
     }
 
     function removeTask(idx) {
@@ -706,25 +727,25 @@ function toggleTask(idx) {
                     nameCell.style.flexDirection = 'column';
                     nameCell.style.alignItems = 'flex-start';
                     nameCell.style.justifyContent = 'center';
-                    nameCell.style.gap = '1px';
+                    nameCell.style.gap = '2px';
                     nameCell.style.cursor = 'pointer';
                     nameCell.onclick = () => openModal(ev.id);
                     
                     const participatingBadge = ev.participating 
-                        ? '<span style="color:#15803d; font-size:0.6rem;">✓ Участвуем</span>' 
-                        : '<span style="color:#94a3b8; font-size:0.6rem;">✗ Не участвуем</span>';
+                        ? '<div class="event-participating" style="color:#15803d;">✓ Участвуем</div>' 
+                        : '<div class="event-participating" style="color:#94a3b8;">✗ Не участвуем</div>';
                     
                     nameCell.innerHTML = `
                         <div class="event-name" title="${escapeHtml(ev.name)}">${escapeHtml(ev.name)}</div>
-                        <div class="event-sub" title="${escapeHtml(ev.subcategory)}">${escapeHtml(ev.subcategory)}</div>
+                        <div class="event-sub" title="${escapeHtml(ev.location || '')}">${escapeHtml(ev.location || '')}</div>
                         ${participatingBadge}
+                        <div class="tooltip"><strong>${escapeHtml(ev.name)}</strong><br>📍 ${escapeHtml(ev.location || '—')}<br>🎯 ${escapeHtml(ev.role || '—')}<br>💰 ${parseInt(ev.budget).toLocaleString('ru-RU')} ₽</div>
                     `;
                     grid.appendChild(nameCell);
 
                     const evStart = new Date(ev.dateStart);
                     const evEnd = new Date(ev.dateEnd);
                     const evMonth = evStart.getMonth() + 1;
-                    const seasonData = getSeasonalityData(evMonth);
                     
                     for (let day = 1; day <= 31; day++) {
                         const dayCell = document.createElement('div');
@@ -736,7 +757,7 @@ function toggleTask(idx) {
                                 if (!ev.participating) {
                                     dayCell.classList.add('day-no');
                                 } else {
-                                    dayCell.classList.add(`day-${seasonData.level}`);
+                                    dayCell.classList.add('day-active');
                                 }
                             }
                         } else {
@@ -923,6 +944,7 @@ function toggleTask(idx) {
             } else {
                 events.push(newEvent);
             }
+            
             saveToStorage();
             closeModal();
             renderGantt();
@@ -954,12 +976,12 @@ function toggleTask(idx) {
             checklist: JSON.parse(JSON.stringify(ev.checklist || [])) 
         };
         events.push(newEv);
+        saveToStorage();
         closeModal();
         renderGantt();
         renderResults();
         renderTodo();
         showToast('Событие дублировано', 'success');
-        saveToStorage();
     }
 
     function deleteCurrentEvent() {
@@ -967,12 +989,12 @@ function toggleTask(idx) {
         if (!id) return;
         if (confirm('Удалить это событие и все его задачи? Это действие нельзя отменить.')) {
             events = events.filter(e => e.id !== parseInt(id));
+            saveToStorage();
             closeModal();
             renderGantt();
             renderResults();
             renderTodo();
             showToast('Событие удалено', 'success');
-            saveToStorage();
         }
     }
 
@@ -1112,8 +1134,8 @@ function toggleTask(idx) {
         const ev = events.find(e => e.id === eventId);
         if (ev && ev.checklist[taskIdx]) {
             ev.checklist[taskIdx].done = !ev.checklist[taskIdx].done;
-            renderTodo();
             saveToStorage();
+            renderTodo();
         }
     }
 
@@ -1122,9 +1144,9 @@ function toggleTask(idx) {
         const ev = events.find(e => e.id === eventId);
         if (ev && ev.checklist) {
             ev.checklist.splice(taskIdx, 1);
+            saveToStorage();
             renderTodo();
             showToast('Задача удалена', 'success');
-            saveToStorage();
         }
     }
 
@@ -1165,7 +1187,10 @@ function toggleTask(idx) {
 
     function updateResult(id, field, value) {
         const ev = events.find(e => e.id === id);
-        if (ev) ev[field] = value.trim();
+        if (ev) {
+            ev[field] = value.trim();
+            saveToStorage();
+        }
     }
 
     function exportToCSV() {
@@ -1190,28 +1215,12 @@ function toggleTask(idx) {
         if (e.target === this) closeModal();
     });
 
+    // Загрузка сохранённых данных и первичный рендер
+    loadFromStorage();
     updateSubcategoryFilter();
     renderGantt();
     renderResults();
     renderTodo();
-    // === АВТОСОХРАНЕНИЕ ===
-function saveToStorage() {
-    try {
-        localStorage.setItem('decortier_events_2027', JSON.stringify(events));
-    } catch(e) { console.error(e); }
-}
-
-function loadFromStorage() {
-    try {
-        const saved = localStorage.getItem('decortier_events_2027');
-        if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                events = parsed;
-            }
-        }
-    } catch(e) { console.error(e); }
-}
 </script>
 
 </body>
