@@ -581,15 +581,17 @@
         });
     }
 
-    function toggleTask(idx) {
-        currentChecklist[idx].done = !currentChecklist[idx].done;
-        renderChecklist();
+function toggleTask(idx) {
+    currentChecklist[idx].done = !currentChecklist[idx].done;
+    renderChecklist();
+    saveToStorage();
     }
 
     function removeTask(idx) {
         if(confirm('Удалить эту задачу из чек-листа?')) {
             currentChecklist.splice(idx, 1);
             renderChecklist();
+            saveToStorage();
         }
     }
 
@@ -600,6 +602,7 @@
             currentChecklist.push({ text, done: false });
             input.value = '';
             renderChecklist();
+            saveToStorage();
         }
     }
 
@@ -920,7 +923,7 @@
             } else {
                 events.push(newEvent);
             }
-            
+            saveToStorage();
             closeModal();
             renderGantt();
             renderResults();
@@ -956,6 +959,7 @@
         renderResults();
         renderTodo();
         showToast('Событие дублировано', 'success');
+        saveToStorage();
     }
 
     function deleteCurrentEvent() {
@@ -968,6 +972,7 @@
             renderResults();
             renderTodo();
             showToast('Событие удалено', 'success');
+            saveToStorage();
         }
     }
 
@@ -1108,6 +1113,7 @@
         if (ev && ev.checklist[taskIdx]) {
             ev.checklist[taskIdx].done = !ev.checklist[taskIdx].done;
             renderTodo();
+            saveToStorage();
         }
     }
 
@@ -1118,6 +1124,7 @@
             ev.checklist.splice(taskIdx, 1);
             renderTodo();
             showToast('Задача удалена', 'success');
+            saveToStorage();
         }
     }
 
@@ -1187,6 +1194,24 @@
     renderGantt();
     renderResults();
     renderTodo();
+    // === АВТОСОХРАНЕНИЕ ===
+function saveToStorage() {
+    try {
+        localStorage.setItem('decortier_events_2027', JSON.stringify(events));
+    } catch(e) { console.error(e); }
+}
+
+function loadFromStorage() {
+    try {
+        const saved = localStorage.getItem('decortier_events_2027');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                events = parsed;
+            }
+        }
+    } catch(e) { console.error(e); }
+}
 </script>
 
 </body>
