@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decortier | Marketing Gantt Plan 2027</title>
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #c5a059;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --status-na-bg: #fff7ed; --status-na-text: #c2410c;
+            --status-wip-bg: #eff6ff; --status-wip-text: #1d4ed8;
+            --status-done-bg: #f0fdf4; --status-done-text: #15803d;
+            --status-no-bg: #f1f5f9; --status-no-text: #64748b;
+        }
+        * { box-sizing: border-box; outline: none; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 15px; line-height: 1.5; font-size: 14px; }
+        .container { max-width: 1600px; margin: 0 auto; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); }
+        .header h1 { margin: 0; font-size: 1.1rem; color: var(--primary); font-weight: 700; }
+        .btn-group { display: flex; gap: 6px; }
+        
+        .btn { padding: 6px 12px; border: none; border-radius: 4px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: #0f172a; }
+        .btn-accent { background: var(--accent); color: white; }
+        .btn-accent:hover { background: #b08d4b; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-outline:hover { background: white; }
+        .btn-sm { padding: 5px 10px; font-size: 0.7rem; }
+        .btn-icon { background: none; border: none; cursor: pointer; color: var(--text-light); padding: 4px; border-radius: 4px; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; }
+        .btn-icon:hover { background: var(--bg); color: var(--primary); }
+        .btn-icon.delete:hover { color: #dc2626; background: #fef2f2; }
+
+        .tabs { display: flex; gap: 0; margin-bottom: 15px; border-bottom: 2px solid var(--border); }
+        .tab { padding: 8px 16px; cursor: pointer; font-weight: 600; font-size: 0.8rem; color: var(--text-light); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: 0.2s; }
+        .tab.active { color: var(--primary); border-bottom-color: var(--accent); }
+        .tab:hover { color: var(--primary); }
+
+        .kpi-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
+        .kpi-card { background: var(--card-bg); padding: 10px 15px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border-left: 3px solid var(--accent); }
+        .kpi-label { font-size: 0.65rem; font-weight: 600; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+        .kpi-value { font-size: 1.2rem; font-weight: 700; color: var(--primary); }
+        .kpi-sub { font-size: 0.7rem; color: var(--text-light); margin-top: 2px; }
+
+        .controls { background: var(--card-bg); padding: 12px 15px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 15px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: end; }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 600; color: var(--text-light); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .form-group input, .form-group select { width: 100%; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.8rem; background: white; }
+
+        .todo-filters { background: var(--card-bg); padding: 12px 15px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 15px; display: grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: 10px; align-items: end; }
+        .todo-filters .form-group input[type="search"] { padding-left: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 8px center; }
+        .todo-filters .btn-reset { padding: 6px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; color: var(--text-light); font-size: 0.75rem; cursor: pointer; font-weight: 600; height: 32px; }
+        .todo-filters .btn-reset:hover { background: #e2e8f0; color: var(--primary); }
+
+        .gantt-wrapper { background: var(--card-bg); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); overflow: hidden; }
+        .gantt-header-info { padding: 4px 12px; display: flex; justify-content: space-between; align-items: center; height: 24px; background: #f8fafc; border-bottom: 1px solid var(--border); }
+        .gantt-header-info h3 { margin: 0; font-size: 0.8rem; color: var(--primary); font-weight: 700; }
+        .gantt-legend { font-size: 0.6rem; color: var(--text-light); display:flex; gap:8px; }
+        .gantt-legend span { display:flex; align-items:center; gap:3px; }
+        .legend-dot { width: 6px; height: 6px; border-radius: 1px; }
+        
+        .gantt-container { overflow-x: auto; max-height: 700px; }
+        .gantt-grid { display: grid; grid-template-columns: 280px repeat(31, 32px) 100px; min-width: max-content; }
+        
+        .g-cell { height: 48px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); padding: 0 4px; }
+        .g-cell.header { font-weight: 700; color: var(--primary); background: #f8fafc; position: sticky; top: 0; z-index: 10; height: 26px; }
+        .g-cell.name-col { justify-content: flex-start; padding-left: 10px; font-weight: 600; color: var(--primary); position: sticky; left: 0; background: white; z-index: 5; border-right: 2px solid var(--border); font-size: 0.75rem; overflow: hidden; }
+        .g-cell.header.name-col { z-index: 15; background: #f1f5f9; }
+        .g-cell.budget-col { justify-content: flex-end; padding-right: 8px; font-weight: 600; color: var(--primary); font-size: 0.7rem; border-right: none; }
+        .g-cell.header.budget-col { z-index: 15; background: #f1f5f9; }
+        .g-cell.day-cell { cursor: pointer; transition: 0.15s; }
+        .g-cell.day-cell:hover { filter: brightness(0.95); }
+        .g-cell.day-high { background: #ef4444; color: white; }
+        .g-cell.day-med { background: #3b82f6; color: white; }
+        .g-cell.day-low { background: #94a3b8; color: white; }
+        .g-cell.day-no { background: #f1f5f9; color: #94a3b8; }
+
+        .section-header { grid-column: 1 / -1; background: #f1f5f9; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; color: var(--primary); border-bottom: 1px solid var(--border); display: flex; align-items: center; height: 28px; }
+        .section-header .section-num { color: var(--accent); margin-right: 6px; }
+
+        .event-name { font-size: 0.72rem; font-weight: 600; color: var(--primary); line-height: 1.2; max-height: 2.4em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; width: 100%; }
+        .event-sub { font-size: 0.6rem; color: var(--accent); font-weight: 400; line-height: 1.1; max-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+        .event-participating { font-size: 0.6rem; margin-top: 2px; }
+
+        .todo-container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .todo-column { background: var(--card-bg); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); padding: 15px; }
+        .todo-column h3 { margin: 0 0 15px 0; font-size: 0.9rem; color: var(--primary); border-bottom: 2px solid var(--border); padding-bottom: 8px; }
+        .todo-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; position: relative; }
+        .todo-item:hover { background: #f1f5f9; }
+        .todo-item.urgent { border-left: 3px solid #ef4444; background: #fef2f2; }
+        .todo-item-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+        .todo-item-title { font-size: 0.85rem; font-weight: 600; color: var(--primary); flex: 1; padding-right: 8px; }
+        .todo-item-date { font-size: 0.7rem; color: var(--text-light); white-space: nowrap; margin-left: 10px; }
+        .todo-item-date.urgent { color: #dc2626; font-weight: 700; }
+        .todo-item-sub { font-size: 0.7rem; color: var(--accent); margin-bottom: 6px; }
+        .todo-progress { margin-top: 8px; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; }
+        .todo-progress-bar { height: 100%; background: var(--accent); transition: width 0.3s; }
+        .todo-empty { text-align: center; color: var(--text-light); font-size: 0.8rem; padding: 30px 10px; }
+        .todo-highlight { background: #fef08a; padding: 0 2px; border-radius: 2px; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(4px); display: none; justify-content: center; align-items: center; z-index: 1000; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; width: 90%; max-width: 720px; max-height: 90vh; border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow-y: auto; display: flex; flex-direction: column; }
+        .modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: white; z-index: 10; }
+        .modal-header h2 { margin: 0; font-size: 1rem; color: var(--primary); }
+        .modal-body { padding: 20px; }
+        
+        .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        .detail-group.full { grid-column: 1 / -1; }
+        .detail-group label { display: block; font-size: 0.65rem; font-weight: 700; color: var(--text-light); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .detail-group input, .detail-group select, .detail-group textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.8rem; font-family: inherit; }
+        .detail-group textarea { resize: vertical; min-height: 60px; }
+        .detail-group input::placeholder { color: #94a3b8; }
+
+        .participating-toggle { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; margin-bottom: 12px; }
+        .participating-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+        .participating-toggle label { font-size: 0.85rem; font-weight: 600; color: var(--primary); cursor: pointer; margin: 0; }
+
+        .seasonality-badge { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 4px; font-weight: 700; font-size: 0.8rem; margin-bottom: 15px; width: 100%; }
+        .season-high { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .season-med { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+        .season-low { background: #f8fafc; color: #475569; border: 1px solid #e2e8f0; }
+
+        .date-indicator { margin-top: 10px; padding: 10px; background: #f8fafc; border-radius: 4px; border: 1px solid var(--border); }
+        .date-indicator-label { font-size: 0.65rem; font-weight: 600; color: var(--text-light); margin-bottom: 6px; text-transform: uppercase; }
+        .date-days-grid { display: grid; grid-template-columns: repeat(31, 1fr); gap: 2px; }
+        .date-day { aspect-ratio: 1; border-radius: 2px; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #94a3b8; font-weight: 600; }
+        .date-day.active-high { background: #ef4444; color: white; }
+        .date-day.active-med { background: #3b82f6; color: white; }
+        .date-day.active-low { background: #94a3b8; color: white; }
+
+        .checklist-container { background: #f8fafc; border: 1px solid var(--border); border-radius: 4px; padding: 10px; max-height: 200px; overflow-y: auto; }
+        .checklist-item { display: flex; align-items: flex-start; gap: 8px; padding: 6px 0; border-bottom: 1px solid #e2e8f0; font-size: 0.8rem; }
+        .checklist-item:last-child { border-bottom: none; }
+        .checklist-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--accent); cursor: pointer; width: 14px; height: 14px; }
+        .checklist-item label { cursor: pointer; flex: 1; color: var(--text-main); font-weight: 400; text-transform: none; letter-spacing: 0; margin: 0; }
+        .checklist-item.done label { text-decoration: line-through; color: var(--text-light); }
+        .checklist-add { display: flex; gap: 6px; margin-top: 8px; }
+        .checklist-add input { flex: 1; padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 0.8rem; }
+        .checklist-add button { padding: 6px 10px; background: var(--accent); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.75rem; font-weight: 600; }
+        .checklist-item .remove-task { background: none; border: none; color: #dc2626; cursor: pointer; font-size: 0.9rem; padding: 0 4px; opacity: 0.6; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 4px; }
+        .checklist-item .remove-task:hover { opacity: 1; background: #fef2f2; }
+
+        .modal-footer { padding: 15px 20px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; bottom: 0; background: white; }
+        .modal-actions { display: flex; gap: 6px; }
+
+        .status-select { padding: 5px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; border: none; cursor: pointer; }
+        .status-na { background: var(--status-na-bg); color: var(--status-na-text); }
+        .status-wip { background: var(--status-wip-bg); color: var(--status-wip-text); }
+        .status-done { background: var(--status-done-bg); color: var(--status-done-text); }
+        .status-no { background: var(--status-no-bg); color: var(--status-no-text); }
+
+        .results-table { width: 100%; border-collapse: collapse; background: var(--card-bg); border-radius: 6px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .results-table th, .results-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.8rem; }
+        .results-table th { background: #f8fafc; font-weight: 700; color: var(--primary); font-size: 0.7rem; text-transform: uppercase; }
+        .results-table tr:hover { background: #f8fafc; }
+        .results-table .editable-cell { background: #fffbeb; padding: 6px; border-radius: 3px; border: 1px dashed var(--accent); min-height: 25px; cursor: text; font-size: 0.75rem; }
+
+        .hidden { display: none !important; }
+
+        .toast { position: fixed; bottom: 30px; right: 30px; background: var(--primary); color: white; padding: 12px 20px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.2); z-index: 2000; opacity: 0; transform: translateY(20px); transition: all 0.3s; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.success { background: #15803d; }
+        .toast.error { background: #dc2626; }
+
+        .participating-yes { color: #15803d; font-weight: 700; }
+        .participating-no { color: #94a3b8; font-weight: 700; }
+
+        /* Тултип для длинных названий */
+        .g-cell.name-col { position: relative; }
+        .g-cell.name-col:hover .tooltip { display: block; }
+        .tooltip { display: none; position: absolute; left: 100%; top: 0; background: var(--primary); color: white; padding: 6px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 400; white-space: nowrap; z-index: 100; margin-left: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); max-width: 300px; white-space: normal; }
+
+        @media print {
+            .controls, .btn-group, .modal-overlay, .btn-icon, .tabs, .toast, .todo-filters { display: none !important; }
+            body { background: white; padding: 0; }
+            .gantt-container { overflow: visible; }
+        }
+        @media (max-width: 1024px) {
+            .controls, .todo-filters { grid-template-columns: repeat(2, 1fr); }
+            .kpi-summary { grid-template-columns: 1fr 1fr; }
+            .todo-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Decortier | Marketing Gantt Plan 2027</h1>
+        <div class="btn-group">
+            <button class="btn btn-outline" onclick="exportToCSV()">📥 Excel</button>
+            <button class="btn btn-outline" onclick="window.print()">🖨 Печать</button>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('plan')">📅 План</div>
+        <div class="tab" onclick="switchTab('todo')">✅ Дела</div>
+        <div class="tab" onclick="switchTab('results')">📊 Итоги</div>
+    </div>
+
+    <div class="kpi-summary" id="kpiSummary">
+        <div class="kpi-card">
+            <div class="kpi-label">Бюджет План</div>
+            <div class="kpi-value" id="kpiBudgetPlan">0 ₽</div>
+            <div class="kpi-sub">Запланировано</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Бюджет Факт</div>
+            <div class="kpi-value" id="kpiBudgetFact">0 ₽</div>
+            <div class="kpi-sub">Выполнено</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Участвуем</div>
+            <div class="kpi-value" id="kpiParticipating">0</div>
+            <div class="kpi-sub">из общего числа</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Событий</div>
+            <div class="kpi-value" id="kpiCount">0</div>
+            <div class="kpi-sub">Всего</div>
+        </div>
+    </div>
+
+    <!-- PLAN TAB -->
+    <div id="planTab">
+        <div class="controls">
+            <div class="form-group">
+                <label>Месяц</label>
+                <select id="filterMonth" onchange="renderGantt()">
+                    <option value="all">Все месяцы</option>
+                    <option value="1">Январь</option><option value="2">Февраль</option>
+                    <option value="3">Март</option><option value="4" selected>Апрель</option>
+                    <option value="5">Май</option><option value="6">Июнь</option>
+                    <option value="7">Июль</option><option value="8">Август</option>
+                    <option value="9">Сентябрь</option><option value="10">Октябрь</option>
+                    <option value="11">Ноябрь</option><option value="12">Декабрь</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Год</label>
+                <select id="filterYear" onchange="renderGantt()">
+                    <option value="2026">2026</option>
+                    <option value="2027" selected>2027</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Раздел</label>
+                <select id="filterSection" onchange="updateSubcategoryFilter(); renderGantt()">
+                    <option value="all">Все разделы</option>
+                    <option value="1">1. Digital-Performance</option>
+                    <option value="2">2. Digital-Brand & Content</option>
+                    <option value="3">3. Традиционные медиа</option>
+                    <option value="4">4. Out-of-Home (OOH)</option>
+                    <option value="5">5. Ивенты, PR и партнерства</option>
+                    <option value="6">6. Прямые коммуникации и B2B</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Подкатегория</label>
+                <select id="filterSubcategory" onchange="renderGantt()">
+                    <option value="all">Все подкатегории</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="text-align: right; margin-bottom: 12px;">
+            <button class="btn btn-primary" onclick="openModal()">+ Добавить новое событие</button>
+        </div>
+
+        <div class="gantt-wrapper">
+            <div class="gantt-header-info">
+                <h3 id="ganttTitle">Апрель 2027</h3>
+                <div class="gantt-legend">
+                    <span><div class="legend-dot" style="background:#ef4444;"></div> Пик (×1.5)</span>
+                    <span><div class="legend-dot" style="background:#3b82f6;"></div> Средний (×1.0)</span>
+                    <span><div class="legend-dot" style="background:#94a3b8;"></div> Спад (×0.6)</span>
+                    <span><div class="legend-dot" style="background:#f1f5f9; border:1px solid #cbd5e1;"></div> Не участвуем</span>
+                </div>
+            </div>
+            <div class="gantt-container">
+                <div class="gantt-grid" id="ganttGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TODO TAB -->
+    <div id="todoTab" class="hidden">
+        <div style="margin-bottom: 15px; padding: 12px 15px; background: var(--card-bg); border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); font-size: 0.8rem; color: var(--text-light);">
+            <strong style="color: var(--primary);">Как работает:</strong> Все задачи из чек-листов событий собраны здесь. Задачи с дедлайном менее 4 дней подсвечены красным. Клик по задаче переключает статус. Нажмите 🗑 для удаления задачи.
+        </div>
+
+        <div class="todo-filters">
+            <div class="form-group">
+                <label>Период с</label>
+                <input type="date" id="todoPeriodStart" onchange="renderTodo()">
+            </div>
+            <div class="form-group">
+                <label>Период по</label>
+                <input type="date" id="todoPeriodEnd" onchange="renderTodo()">
+            </div>
+            <div class="form-group">
+                <label>Поиск по названию задачи</label>
+                <input type="search" id="todoSearch" placeholder="Введите текст задачи..." oninput="renderTodo()">
+            </div>
+            <div class="form-group">
+                <label>Раздел</label>
+                <div style="display:flex; gap:6px;">
+                    <select id="todoSectionFilter" onchange="renderTodo()" style="flex:1;">
+                        <option value="all">Все разделы</option>
+                        <option value="1">1. Digital-Performance</option>
+                        <option value="2">2. Digital-Brand & Content</option>
+                        <option value="3">3. Традиционные медиа</option>
+                        <option value="4">4. Out-of-Home (OOH)</option>
+                        <option value="5">5. Ивенты, PR и партнерства</option>
+                        <option value="6">6. Прямые коммуникации и B2B</option>
+                    </select>
+                    <button class="btn-reset" onclick="resetTodoFilters()" title="Сбросить фильтры">✕</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="todo-container">
+            <div class="todo-column">
+                <h3>📋 В работу (<span id="todoPendingCount">0</span>)</h3>
+                <div id="todoPendingList"></div>
+            </div>
+            <div class="todo-column">
+                <h3>✅ Готово (<span id="todoDoneCount">0</span>)</h3>
+                <div id="todoDoneList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div id="resultsTab" class="hidden">
+        <div style="background: var(--card-bg); padding: 15px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
+            <h3 style="margin-top:0; color: var(--primary); font-size: 1rem;">Выполненные мероприятия</h3>
+            <p style="color: var(--text-light); font-size: 0.8rem; margin-bottom: 15px;">События со статусом "Выполнен".</p>
+            <table class="results-table" id="resultsTable">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Место</th>
+                        <th>Категория</th>
+                        <th>Период</th>
+                        <th>Участие</th>
+                        <th>Бюджет</th>
+                        <th>Итоговые показатели</th>
+                        <th>Комментарий</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h2 id="modalTitle">Детали события</h2>
+            <button class="btn-icon" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="eventId">
+            <div id="seasonalityBadge" class="seasonality-badge"></div>
+            
+            <div class="participating-toggle">
+                <input type="checkbox" id="fParticipating">
+                <label for="fParticipating">Участвуем в мероприятии</label>
+            </div>
+
+            <div class="detail-grid">
+                <div class="detail-group">
+                    <label>Раздел</label>
+                    <select id="fSection" onchange="updateSubcategorySelect()">
+                        <option value="1">1. Digital-Performance</option>
+                        <option value="2">2. Digital-Brand & Content</option>
+                        <option value="3">3. Традиционные медиа</option>
+                        <option value="4">4. Out-of-Home (OOH)</option>
+                        <option value="5" selected>5. Ивенты, PR и партнерства</option>
+                        <option value="6">6. Прямые коммуникации и B2B</option>
+                    </select>
+                </div>
+                <div class="detail-group">
+                    <label>Подкатегория</label>
+                    <select id="fSubcategory"></select>
+                </div>
+                <div class="detail-group full">
+                    <label>Название события *</label>
+                    <input type="text" id="fName" placeholder="Напр.: Paris Déco Off">
+                </div>
+                <div class="detail-group">
+                    <label>Дата начала *</label>
+                    <input type="date" id="fDateStart" onchange="updateDateIndicator()">
+                </div>
+                <div class="detail-group">
+                    <label>Дата окончания *</label>
+                    <input type="date" id="fDateEnd" onchange="updateDateIndicator()">
+                </div>
+                <div class="detail-group full">
+                    <div class="date-indicator">
+                        <div class="date-indicator-label">Визуализация периода (цвет = сезонность)</div>
+                        <div class="date-days-grid" id="dateDaysGrid"></div>
+                    </div>
+                </div>
+                <div class="detail-group full">
+                    <label>Место проведения</label>
+                    <input type="text" id="fLocation" placeholder="Напр.: Франция, Париж, Paris Nord Villepinte">
+                </div>
+                <div class="detail-group full">
+                    <label>Роль участия</label>
+                    <input type="text" id="fRole" placeholder="Напр.: Посетители, стенд, спонсор, лектор">
+                </div>
+                <div class="detail-group full">
+                    <label>Цель</label>
+                    <input type="text" id="fGoal" placeholder="Напр.: Нетворкинг, поиск новых брендов">
+                </div>
+                <div class="detail-group">
+                    <label>Бюджет (₽)</label>
+                    <input type="number" id="fBudget" placeholder="150000">
+                </div>
+                <div class="detail-group">
+                    <label>Статус</label>
+                    <select id="fStatus" class="status-select status-na">
+                        <option value="На согласовании">На согласовании</option>
+                        <option value="В работе">В работе</option>
+                        <option value="Выполнен">Выполнен</option>
+                        <option value="Не участвуем">Не участвуем</option>
+                    </select>
+                </div>
+                <div class="detail-group full">
+                    <label>Что готовим (чек-лист)</label>
+                    <div class="checklist-container" id="checklistContainer"></div>
+                    <div class="checklist-add">
+                        <input type="text" id="newTaskInput" placeholder="Новая задача..." onkeypress="if(event.key==='Enter') addTaskFromInput()">
+                        <button onclick="addTaskFromInput()">+ Добавить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="modal-actions">
+                <button class="btn btn-outline btn-sm" onclick="duplicateCurrentEvent()">⧉ Дублировать</button>
+                <button class="btn btn-outline btn-sm delete" style="color:#dc2626; border-color:#fecaca;" onclick="deleteCurrentEvent()">🗑 Удалить событие</button>
+            </div>
+            <button class="btn btn-accent" onclick="saveEvent()">Сохранить</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const categories = {
+        "1": { name: "Digital-Performance", subcategories: ["Контекстная реклама (Яндекс.Директ)", "Таргетированная реклама (VK, Telegram Ads)", "Ретаргетинг", "SEO-продвижение"] },
+        "2": { name: "Digital-Brand & Content", subcategories: ["SMM (Instagram, Telegram, VK, YouTube, Дзен)", "Influencer-маркетинг (эксперты, архитекторы)", "Нативные интеграции в медиа (РБК, AD, The Blueprint)", "Подкасты (спонсорство, гостевые выступления)", "YouTube-шоу / интервью"] },
+        "3": { name: "Традиционные медиа", subcategories: ["ТВ (федеральное, кабельное, стриминг)", "Радио (Business FM, Коммерсантъ FM)", "Печатные СМИ (Robb Report, Tatler, Forbes, Салон-Интерьер)"] },
+        "4": { name: "Out-of-Home (OOH)", subcategories: ["Классическая наружка (билборды 3х6)", "Digital-экраны (сити-форматы, БЦ класса А, аэропорты)", "Реклама в лифтах элитных ЖК и БЦ (Division, Videochestny)", "Брендинг зон ожидания (VIP-залы, лаунж-зоны)"] },
+        "5": { name: "Ивенты, PR и партнерства", subcategories: ["Отраслевые выставки и форумы", "Собственные закрытые мероприятия", "Коллаборации и кросс-промо", "Спонсорство профессиональных премий (Pinwin, Urban Awards)"] },
+        "6": { name: "Прямые коммуникации и B2B", subcategories: ["CRM-маркетинг (Email, WhatsApp/Telegram)", "Физический Direct Mail (премиум-боксы)", "Тендерные площадки", "ABM (Account-Based Marketing)", "Полезные цифровые продукты (Lead Magnet)", "Вход в «Белые списки» (консьерж-службы, PA Club)"] }
+    };
+
+    let events = [
+        { id: 1, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Paris Déco Off", dateStart: "2027-01-14", dateEnd: "2027-01-17", location: "Франция, Париж", goal: "Ярмарка тканей и обоев ведущих домов интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика (перелёт, отель)", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 2, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet", dateStart: "2027-01-15", dateEnd: "2027-01-19", location: "Франция, Париж, Paris Nord Villepinte", goal: "Главная европейская ярмарка интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 250000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 3, section: "5", subcategory: "Отраслевые выставки и форумы", name: "imm cologne", dateStart: "2027-01-20", dateEnd: "2027-01-23", location: "Германия, Кёльн, Koelnmesse", goal: "B2B-выставка мебели и интерьерного дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 180000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 4, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MILANO HOME", dateStart: "2027-01-22", dateEnd: "2027-01-25", location: "Италия, Милан", goal: "Мировое событие в сегменте товаров для дома", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 200000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 5, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stockholm Furniture & Light Fair", dateStart: "2027-02-03", dateEnd: "2027-02-07", location: "Швеция, Стокгольм", goal: "Главная платформа скандинавского дизайна", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 220000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 6, section: "5", subcategory: "Отраслевые выставки и форумы", name: "ARTDOM. Sense Sensory", dateStart: "2027-02-19", dateEnd: "2027-02-21", location: "Москва, Крокус Экспо", goal: "Международная выставка мебели и интерьерных решений", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 7, section: "5", subcategory: "Отраслевые выставки и форумы", name: "YugBuild", dateStart: "2027-02-25", dateEnd: "2027-02-28", location: "Россия, Краснодар", goal: "Выставка дизайнеров юга России", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 8, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Rosbuild", dateStart: "2027-03-04", dateEnd: "2027-03-06", location: "Москва, Тимирязев Центр", goal: "Строительные и отделочные материалы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 9, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Stylish Home", dateStart: "2027-03-17", dateEnd: "2027-03-19", location: "Москва, Крокус Экспо", goal: "Предметное наполнение интерьера", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 10, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XX форум Дизайнеры и архитекторы", dateStart: "2027-03-20", dateEnd: "2027-03-20", location: "СПб, LOFT HALL", goal: "Юбилейный профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 30000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 11, section: "5", subcategory: "Отраслевые выставки и форумы", name: "MosBuild", dateStart: "2027-03-31", dateEnd: "2027-04-03", location: "Москва", goal: "Крупнейшая строительно-интерьерная выставка", participating: true, role: "Участники / стенд", checklist: [{text: "Забронировать стенд", done: false}], budget: 400000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 12, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Арт Россия / Cosmoscow", dateStart: "2027-04-02", dateEnd: "2027-04-05", location: "Москва", goal: "Ярмарка современного искусства", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 13, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Ростов-на-Дону", dateStart: "2027-04-08", dateEnd: "2027-04-10", location: "Ростов-на-Дону", goal: "Российские дни дизайна и архитектуры", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 14, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Design&Decor СПб", dateStart: "2027-04-14", dateEnd: "2027-04-16", location: "СПб, ЭКСПОФОРУМ", goal: "Интерьерная выставка Северо-Запад", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 15, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Salone del Mobile.Milano", dateStart: "2027-04-21", dateEnd: "2027-04-26", location: "Милан, Fiera Milano Rho", goal: "Главное мировое мебельное событие", participating: true, role: "Посетители (профдни)", checklist: [{text: "Аккредитация", done: false}, {text: "Логистика", done: false}], budget: 350000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 16, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Build Ural + Ural Design Space", dateStart: "2027-04-21", dateEnd: "2027-04-23", location: "Екатеринбург-Экспо", goal: "Строительная выставка с форумом", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 17, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Минск", dateStart: "2027-05-13", dateEnd: "2027-05-15", location: "Минск, Беларусь", goal: "Белорусские дни дизайна", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 90000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 18, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXII форум Дизайнеры и архитекторы", dateStart: "2027-05-15", dateEnd: "2027-05-15", location: "Москва, Ленинская Слобода 26", goal: "Кейсы, панельные дискуссии", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 19, section: "5", subcategory: "Отраслевые выставки и форумы", name: "АРХ Москва", dateStart: "2027-05-27", dateEnd: "2027-05-30", location: "Москва, Гостиный двор", goal: "Главный архитектурно-дизайнерский форум", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 20, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Московская неделя интерьера (МНИИД)", dateStart: "2027-05-20", dateEnd: "2027-05-25", location: "Москва", goal: "Отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 21, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Краснодар", dateStart: "2027-06-03", dateEnd: "2027-06-05", location: "Краснодар", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 22, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Open Village", dateStart: "2027-07-16", dateEnd: "2027-08-09", location: "Москва", goal: "Выставка-испытание: 25 готовых домов", participating: true, role: "Посетители", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 23, section: "5", subcategory: "Отраслевые выставки и форумы", name: "VIII Московская неделя дизайна", dateStart: "2027-08-13", dateEnd: "2027-08-16", location: "Москва, ЦВЗ Манеж", goal: "Выставка, маркет, лекции", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 150000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 24, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Maison & Objet + Paris Design Week", dateStart: "2027-09-08", dateEnd: "2027-09-11", location: "Париж, Франция", goal: "500 участников, 320 площадок", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 25, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Казань", dateStart: "2027-09-09", dateEnd: "2027-09-11", location: "Казань", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 26, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Санкт-Петербург", dateStart: "2027-09-23", dateEnd: "2027-09-25", location: "Санкт-Петербург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 27, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Русский дом", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Москва, Гостиный двор", goal: "Выставка отечественных производителей", participating: true, role: "Участники", checklist: [{text: "Забронировать участие", done: false}], budget: 120000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 28, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Самара", dateStart: "2027-10-07", dateEnd: "2027-10-09", location: "Самара", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 29, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Decorex International", dateStart: "2027-10-11", dateEnd: "2027-10-14", location: "Лондон, Olympia London", goal: "Главная британская выставка люксовых интерьеров", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 280000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 30, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Venice Design Week", dateStart: "2027-10-11", dateEnd: "2027-10-19", location: "Венеция, Италия", goal: "Выставки, конференции, мастер-классы", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 300000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 31, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Уфа", dateStart: "2027-10-15", dateEnd: "2027-10-17", location: "Уфа", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Уточнить даты", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 32, section: "5", subcategory: "Отраслевые выставки и форумы", name: "City Build Russia", dateStart: "2027-10-28", dateEnd: "2027-10-29", location: "СПб, Севкабель Порт", goal: "Практическое отраслевое событие", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 33, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Нижний Новгород", dateStart: "2027-11-11", dateEnd: "2027-11-13", location: "Нижний Новгород", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 34, section: "5", subcategory: "Отраслевые выставки и форумы", name: "РДДА Екатеринбург", dateStart: "2027-11-17", dateEnd: "2027-11-19", location: "Екатеринбург", goal: "Выставка + форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 80000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 35, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Конференция для дизайнеров", dateStart: "2027-11-12", dateEnd: "2027-11-12", location: "Москва", goal: "Конференция для дизайнеров и поставщиков", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 36, section: "5", subcategory: "Отраслевые выставки и форумы", name: "XXIII форум Дизайнеры и архитекторы", dateStart: "2027-11-25", dateEnd: "2027-11-25", location: "Москва, LOFT HALL", goal: "Профессиональный форум", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 40000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 37, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Гала-форум Russian Interior Week", dateStart: "2027-11-28", dateEnd: "2027-11-28", location: "Москва", goal: "Дизайнер 2027: человек, бизнес, влияние", participating: true, role: "Участники", checklist: [{text: "Регистрация", done: false}], budget: 50000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 38, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Серия событий Expomap", dateStart: "2027-11-25", dateEnd: "2027-11-29", location: "Москва", goal: "Серия интерьерных событий", participating: true, role: "Посетители", checklist: [{text: "Уточнить даты", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 39, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Мебель, фурнитура и обивочные материалы", dateStart: "2027-11-23", dateEnd: "2027-11-26", location: "Москва", goal: "37-я международная выставка", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 70000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 40, section: "5", subcategory: "Отраслевые выставки и форумы", name: "Woodex 2026", dateStart: "2027-12-01", dateEnd: "2027-12-04", location: "Москва", goal: "20-я юбилейная выставка деревообработки", participating: true, role: "Посетители", checklist: [{text: "Аккредитация", done: false}], budget: 60000, kpi: "", status: "На согласовании", results: "", comment: "" },
+        { id: 41, section: "5", subcategory: "Отраслевые выставки и форумы", name: "IX фестиваль Лучший Интерьер 2026", dateStart: "2027-12-15", dateEnd: "2027-12-17", location: "Москва, Гостиный двор", goal: "Тема СО-ЗВЕЗДИЕ", participating: true, role: "Участники", checklist: [{text: "Аккредитация", done: false}], budget: 100000, kpi: "", status: "На согласовании", results: "", comment: "" }
+    ];
+
+    let currentChecklist = [];
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.innerText = message;
+        toast.className = 'toast ' + type + ' show';
+        setTimeout(() => { toast.classList.remove('show'); }, 3000);
+    }
+
+    function getSeasonalityData(month) {
+        const m = parseInt(month);
+        if ([1, 2, 5, 6, 7].includes(m)) return { coeff: 0.6, level: "low", text: "СПАД (Кэф. 0.6)", desc: "Янв-Фев, Май-Июль: отложенный спрос" };
+        else if ([8, 9, 10].includes(m)) return { coeff: 1.0, level: "med", text: "СРЕДНИЙ (Кэф. 1.0)", desc: "Авг-Окт: возврат в город" };
+        else return { coeff: 1.5, level: "high", text: "ПИК (Кэф. 1.5)", desc: "Мар-Апр, Ноя-Дек: пик спроса" };
+    }
+
+    function updateDateIndicator() {
+        const startDate = document.getElementById('fDateStart').value;
+        const endDate = document.getElementById('fDateEnd').value;
+        const grid = document.getElementById('dateDaysGrid');
+        
+        if (!startDate || !endDate) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align:center; color:#94a3b8; font-size:0.7rem; padding:10px;">Выберите даты начала и окончания</div>';
+            return;
+        }
+
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        const month = start.getMonth() + 1;
+        const year = start.getFullYear();
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const seasonData = getSeasonalityData(month);
+
+        grid.innerHTML = '';
+        
+        for (let day = 1; day <= 31; day++) {
+            const dayEl = document.createElement('div');
+            dayEl.className = 'date-day';
+            dayEl.innerText = day;
+            
+            if (day <= daysInMonth) {
+                const currentDate = new Date(year, month - 1, day);
+                if (currentDate >= start && currentDate <= end) {
+                    dayEl.classList.add(`active-${seasonData.level}`);
+                }
+            } else {
+                dayEl.style.opacity = '0.3';
+            }
+            
+            grid.appendChild(dayEl);
+        }
+    }
+
+    function renderChecklist() {
+        const container = document.getElementById('checklistContainer');
+        container.innerHTML = '';
+        
+        if (currentChecklist.length === 0) {
+            container.innerHTML = '<div style="text-align:center; color:#94a3b8; font-size:0.75rem; padding:10px;">Нет задач. Добавьте первую ниже.</div>';
+            return;
+        }
+        
+        currentChecklist.forEach((task, idx) => {
+            const item = document.createElement('div');
+            item.className = 'checklist-item' + (task.done ? ' done' : '');
+            item.innerHTML = `
+                <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTask(${idx})">
+                <label>${escapeHtml(task.text)}</label>
+                <button class="remove-task" onclick="removeTask(${idx})" title="Удалить задачу">✕</button>
+            `;
+            container.appendChild(item);
+        });
+    }
+
+    function toggleTask(idx) {
+        currentChecklist[idx].done = !currentChecklist[idx].done;
+        renderChecklist();
+    }
+
+    function removeTask(idx) {
+        if(confirm('Удалить эту задачу из чек-листа?')) {
+            currentChecklist.splice(idx, 1);
+            renderChecklist();
+        }
+    }
+
+    function addTaskFromInput() {
+        const input = document.getElementById('newTaskInput');
+        const text = input.value.trim();
+        if (text) {
+            currentChecklist.push({ text, done: false });
+            input.value = '';
+            renderChecklist();
+        }
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function updateSubcategorySelect() {
+        const section = document.getElementById('fSection').value;
+        const subSelect = document.getElementById('fSubcategory');
+        subSelect.innerHTML = '';
+        categories[section].subcategories.forEach(sub => {
+            const opt = document.createElement('option');
+            opt.value = sub;
+            opt.innerText = sub;
+            subSelect.appendChild(opt);
+        });
+    }
+
+    function updateSubcategoryFilter() {
+        const section = document.getElementById('filterSection').value;
+        const subSelect = document.getElementById('filterSubcategory');
+        subSelect.innerHTML = '<option value="all">Все подкатегории</option>';
+        if (section !== 'all') {
+            categories[section].subcategories.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                opt.innerText = sub;
+                subSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function renderGantt() {
+        try {
+            const month = document.getElementById('filterMonth').value;
+            const year = parseInt(document.getElementById('filterYear').value);
+            const section = document.getElementById('filterSection').value;
+            const subcategory = document.getElementById('filterSubcategory').value;
+            const grid = document.getElementById('ganttGrid');
+            
+            const monthNames = ["", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+            
+            if (month === 'all') {
+                document.getElementById('ganttTitle').innerText = `${year} год (все месяцы)`;
+            } else {
+                document.getElementById('ganttTitle').innerText = `${monthNames[parseInt(month)]} ${year}`;
+            }
+
+            grid.innerHTML = '';
+
+            const nameHeader = document.createElement('div');
+            nameHeader.className = 'g-cell header name-col';
+            nameHeader.innerText = 'Мероприятие';
+            grid.appendChild(nameHeader);
+
+            const daysInMonth = month === 'all' ? 31 : new Date(year, parseInt(month), 0).getDate();
+            for (let i = 1; i <= 31; i++) {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'g-cell header';
+                dayHeader.innerText = i <= daysInMonth ? i : '';
+                if (i > daysInMonth) dayHeader.style.opacity = '0.3';
+                grid.appendChild(dayHeader);
+            }
+            const budgetHeader = document.createElement('div');
+            budgetHeader.className = 'g-cell header budget-col';
+            budgetHeader.innerText = 'Бюджет';
+            grid.appendChild(budgetHeader);
+
+            let filteredEvents = events.filter(ev => {
+                const evYear = new Date(ev.dateStart).getFullYear();
+                if (evYear !== year) return false;
+                
+                if (section !== 'all' && ev.section !== section) return false;
+                if (subcategory !== 'all' && ev.subcategory !== subcategory) return false;
+                
+                if (month !== 'all') {
+                    const evMonth = new Date(ev.dateStart).getMonth() + 1;
+                    if (evMonth !== parseInt(month)) return false;
+                }
+                
+                return true;
+            });
+
+            const sectionsToShow = section === 'all' ? Object.keys(categories) : [section];
+            
+            sectionsToShow.forEach(secKey => {
+                const secEvents = filteredEvents.filter(ev => ev.section === secKey);
+                if (secEvents.length === 0) return;
+
+                const secHeader = document.createElement('div');
+                secHeader.className = 'section-header';
+                secHeader.innerHTML = `<span class="section-num">${secKey}.</span> ${categories[secKey].name}`;
+                grid.appendChild(secHeader);
+
+                secEvents.forEach(ev => {
+                    const nameCell = document.createElement('div');
+                    nameCell.className = 'g-cell name-col';
+                    nameCell.style.flexDirection = 'column';
+                    nameCell.style.alignItems = 'flex-start';
+                    nameCell.style.justifyContent = 'center';
+                    nameCell.style.gap = '2px';
+                    nameCell.style.cursor = 'pointer';
+                    nameCell.onclick = () => openModal(ev.id);
+                    
+                    const participatingBadge = ev.participating 
+                        ? '<div class="event-participating" style="color:#15803d;">✓ Участвуем</div>' 
+                        : '<div class="event-participating" style="color:#94a3b8;">✗ Не участвуем</div>';
+                    
+                    nameCell.innerHTML = `
+                        <div class="event-name" title="${escapeHtml(ev.name)}">${escapeHtml(ev.name)}</div>
+                        <div class="event-sub" title="${escapeHtml(ev.location || '')}">${escapeHtml(ev.location || '')}</div>
+                        ${participatingBadge}
+                        <div class="tooltip">${escapeHtml(ev.name)}<br>${escapeHtml(ev.location || '')}<br>${escapeHtml(ev.role || '')}</div>
+                    `;
+                    grid.appendChild(nameCell);
+
+                    const evStart = new Date(ev.dateStart);
+                    const evEnd = new Date(ev.dateEnd);
+                    const evMonth = evStart.getMonth() + 1;
+                    const seasonData = getSeasonalityData(evMonth);
+                    
+                    for (let day = 1; day <= 31; day++) {
+                        const dayCell = document.createElement('div');
+                        dayCell.className = 'g-cell day-cell';
+                        
+                        if (day <= daysInMonth) {
+                            const currentDate = new Date(year, (month === 'all' ? evMonth - 1 : parseInt(month) - 1), day);
+                            if (currentDate >= evStart && currentDate <= evEnd) {
+                                if (!ev.participating) {
+                                    dayCell.classList.add('day-no');
+                                } else {
+                                    dayCell.classList.add(`day-${seasonData.level}`);
+                                }
+                            }
+                        } else {
+                            dayCell.style.opacity = '0.3';
+                        }
+                        
+                        dayCell.onclick = () => openModal(ev.id);
+                        grid.appendChild(dayCell);
+                    }
+
+                    const budgetCell = document.createElement('div');
+                    budgetCell.className = 'g-cell budget-col';
+                    budgetCell.innerText = parseInt(ev.budget).toLocaleString('ru-RU') + ' ₽';
+                    budgetCell.style.cursor = 'pointer';
+                    budgetCell.onclick = () => openModal(ev.id);
+                    grid.appendChild(budgetCell);
+                });
+            });
+
+            updateKPI();
+        } catch (e) {
+            console.error('Ошибка в renderGantt:', e);
+            showToast('Ошибка отображения: ' + e.message, 'error');
+        }
+    }
+
+    function updateKPI() {
+        const month = document.getElementById('filterMonth').value;
+        const year = parseInt(document.getElementById('filterYear').value);
+
+        const filteredEvents = events.filter(ev => {
+            const evYear = new Date(ev.dateStart).getFullYear();
+            if (evYear !== year) return false;
+            if (month !== 'all') {
+                const evMonth = new Date(ev.dateStart).getMonth() + 1;
+                if (evMonth !== parseInt(month)) return false;
+            }
+            return true;
+        });
+
+        const budgetPlan = filteredEvents.filter(ev => ev.participating).reduce((sum, ev) => sum + (parseInt(ev.budget) || 0), 0);
+        const budgetFact = filteredEvents.filter(ev => ev.status === 'Выполнен').reduce((sum, ev) => sum + (parseInt(ev.budget) || 0), 0);
+        const participatingCount = filteredEvents.filter(ev => ev.participating).length;
+        const count = filteredEvents.length;
+
+        document.getElementById('kpiBudgetPlan').innerText = budgetPlan.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('kpiBudgetFact').innerText = budgetFact.toLocaleString('ru-RU') + ' ₽';
+        document.getElementById('kpiParticipating').innerText = participatingCount + ' / ' + count;
+        document.getElementById('kpiCount').innerText = count;
+    }
+
+    function openModal(id = null) {
+        const modal = document.getElementById('modalOverlay');
+        const seasonBadge = document.getElementById('seasonalityBadge');
+        
+        if (id) {
+            const ev = events.find(e => e.id === id);
+            if (!ev) {
+                showToast('Событие не найдено', 'error');
+                return;
+            }
+            document.getElementById('modalTitle').innerText = 'Редактировать событие';
+            document.getElementById('eventId').value = ev.id;
+            document.getElementById('fSection').value = ev.section;
+            updateSubcategorySelect();
+            document.getElementById('fSubcategory').value = ev.subcategory;
+            document.getElementById('fName').value = ev.name;
+            document.getElementById('fDateStart').value = ev.dateStart;
+            document.getElementById('fDateEnd').value = ev.dateEnd;
+            document.getElementById('fLocation').value = ev.location || '';
+            document.getElementById('fRole').value = ev.role || '';
+            document.getElementById('fGoal').value = ev.goal;
+            document.getElementById('fBudget').value = ev.budget;
+            document.getElementById('fParticipating').checked = ev.participating !== false;
+            document.getElementById('fStatus').value = ev.status;
+            updateStatusColor(document.getElementById('fStatus'));
+
+            if (Array.isArray(ev.checklist)) {
+                currentChecklist = JSON.parse(JSON.stringify(ev.checklist));
+            } else if (typeof ev.checklist === 'string') {
+                currentChecklist = ev.checklist.split('\n').filter(t => t.trim()).map(t => ({text: t, done: false}));
+            } else {
+                currentChecklist = [];
+            }
+            renderChecklist();
+
+            const startMonth = new Date(ev.dateStart).getMonth() + 1;
+            const sData = getSeasonalityData(startMonth);
+            seasonBadge.className = `seasonality-badge season-${sData.level}`;
+            seasonBadge.innerHTML = `<div><div style="font-size:0.9rem;">📈 ${sData.text}</div><div style="font-size:0.7rem; font-weight:400; margin-top:2px;">${sData.desc}</div></div>`;
+            
+            updateDateIndicator();
+        } else {
+            document.getElementById('modalTitle').innerText = 'Новое событие';
+            document.getElementById('eventId').value = '';
+            document.getElementById('fName').value = '';
+            document.getElementById('fLocation').value = '';
+            document.getElementById('fRole').value = '';
+            document.getElementById('fGoal').value = '';
+            document.getElementById('fBudget').value = '';
+            document.getElementById('fDateStart').value = '';
+            document.getElementById('fDateEnd').value = '';
+            document.getElementById('fSection').value = "5";
+            updateSubcategorySelect();
+            document.getElementById('fParticipating').checked = true;
+            document.getElementById('fStatus').value = 'На согласовании';
+            updateStatusColor(document.getElementById('fStatus'));
+            currentChecklist = [];
+            renderChecklist();
+            
+            const month = document.getElementById('filterMonth').value;
+            const sData = getSeasonalityData(month === 'all' ? 1 : parseInt(month));
+            seasonBadge.className = `seasonality-badge season-${sData.level}`;
+            seasonBadge.innerHTML = `<div><div style="font-size:0.9rem;">📈 ${sData.text}</div><div style="font-size:0.7rem; font-weight:400; margin-top:2px;">${sData.desc}</div></div>`;
+            
+            updateDateIndicator();
+        }
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    function saveEvent() {
+        try {
+            const id = document.getElementById('eventId').value;
+            const name = document.getElementById('fName').value.trim();
+            const dateStart = document.getElementById('fDateStart').value;
+            const dateEnd = document.getElementById('fDateEnd').value;
+            const section = document.getElementById('fSection').value;
+            const subcategory = document.getElementById('fSubcategory').value;
+            const location = document.getElementById('fLocation').value;
+            const role = document.getElementById('fRole').value;
+            const goal = document.getElementById('fGoal').value;
+            const budget = document.getElementById('fBudget').value || 0;
+            const participating = document.getElementById('fParticipating').checked;
+            const status = document.getElementById('fStatus').value;
+
+            if (!name) {
+                showToast('Заполните название события', 'error');
+                document.getElementById('fName').focus();
+                return;
+            }
+            if (!dateStart) {
+                showToast('Выберите дату начала', 'error');
+                return;
+            }
+            if (!dateEnd) {
+                showToast('Выберите дату окончания', 'error');
+                return;
+            }
+            if (new Date(dateEnd) < new Date(dateStart)) {
+                showToast('Дата окончания не может быть раньше даты начала', 'error');
+                return;
+            }
+
+            const newEvent = {
+                id: id ? parseInt(id) : Date.now(),
+                section: section,
+                subcategory: subcategory,
+                name: name,
+                dateStart: dateStart,
+                dateEnd: dateEnd,
+                location: location,
+                role: role,
+                goal: goal,
+                participating: participating,
+                checklist: JSON.parse(JSON.stringify(currentChecklist)),
+                budget: parseInt(budget) || 0,
+                kpi: "",
+                status: status,
+                results: "",
+                comment: ""
+            };
+
+            if (id) {
+                const index = events.findIndex(e => e.id === parseInt(id));
+                if (index !== -1) {
+                    newEvent.results = events[index].results || "";
+                    newEvent.comment = events[index].comment || "";
+                    events[index] = newEvent;
+                }
+            } else {
+                events.push(newEvent);
+            }
+            
+            closeModal();
+            renderGantt();
+            renderResults();
+            renderTodo();
+            
+            showToast('✅ Событие сохранено: ' + name, 'success');
+        } catch (e) {
+            console.error('Ошибка сохранения:', e);
+            showToast('Ошибка сохранения: ' + e.message, 'error');
+        }
+    }
+
+    function duplicateCurrentEvent() {
+        const id = document.getElementById('eventId').value;
+        if (!id) {
+            showToast('Сначала сохраните событие', 'error');
+            return;
+        }
+        const ev = events.find(e => e.id === parseInt(id));
+        if (!ev) return;
+        const newEv = { 
+            ...ev, 
+            id: Date.now(), 
+            name: ev.name + ' (Копия)', 
+            status: 'На согласовании', 
+            results: "", 
+            comment: "", 
+            checklist: JSON.parse(JSON.stringify(ev.checklist || [])) 
+        };
+        events.push(newEv);
+        closeModal();
+        renderGantt();
+        renderResults();
+        renderTodo();
+        showToast('Событие дублировано', 'success');
+    }
+
+    function deleteCurrentEvent() {
+        const id = document.getElementById('eventId').value;
+        if (!id) return;
+        if (confirm('Удалить это событие и все его задачи? Это действие нельзя отменить.')) {
+            events = events.filter(e => e.id !== parseInt(id));
+            closeModal();
+            renderGantt();
+            renderResults();
+            renderTodo();
+            showToast('Событие удалено', 'success');
+        }
+    }
+
+    function updateStatusColor(select) {
+        select.className = 'status-select';
+        if (select.value === 'На согласовании') select.classList.add('status-na');
+        else if (select.value === 'В работе') select.classList.add('status-wip');
+        else if (select.value === 'Выполнен') select.classList.add('status-done');
+        else if (select.value === 'Не участвуем') select.classList.add('status-no');
+    }
+
+    document.getElementById('fStatus').addEventListener('change', function() {
+        updateStatusColor(this);
+    });
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        if (tab === 'plan') {
+            document.querySelectorAll('.tab')[0].classList.add('active');
+            document.getElementById('planTab').classList.remove('hidden');
+            document.getElementById('todoTab').classList.add('hidden');
+            document.getElementById('resultsTab').classList.add('hidden');
+            document.getElementById('kpiSummary').classList.remove('hidden');
+            renderGantt();
+        } else if (tab === 'todo') {
+            document.querySelectorAll('.tab')[1].classList.add('active');
+            document.getElementById('planTab').classList.add('hidden');
+            document.getElementById('todoTab').classList.remove('hidden');
+            document.getElementById('resultsTab').classList.add('hidden');
+            document.getElementById('kpiSummary').classList.add('hidden');
+            renderTodo();
+        } else {
+            document.querySelectorAll('.tab')[2].classList.add('active');
+            document.getElementById('planTab').classList.add('hidden');
+            document.getElementById('todoTab').classList.add('hidden');
+            document.getElementById('resultsTab').classList.remove('hidden');
+            document.getElementById('kpiSummary').classList.add('hidden');
+            renderResults();
+        }
+    }
+
+    function resetTodoFilters() {
+        document.getElementById('todoPeriodStart').value = '';
+        document.getElementById('todoPeriodEnd').value = '';
+        document.getElementById('todoSearch').value = '';
+        document.getElementById('todoSectionFilter').value = 'all';
+        renderTodo();
+        showToast('Фильтры сброшены', 'success');
+    }
+
+    function highlightText(text, query) {
+        if (!query) return escapeHtml(text);
+        const escaped = escapeHtml(text);
+        const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+        return escaped.replace(regex, '<span class="todo-highlight">$1</span>');
+    }
+
+    function renderTodo() {
+        try {
+            const pendingList = document.getElementById('todoPendingList');
+            const doneList = document.getElementById('todoDoneList');
+            if (!pendingList || !doneList) return;
+            
+            pendingList.innerHTML = '';
+            doneList.innerHTML = '';
+            
+            let pendingCount = 0;
+            let doneCount = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const periodStart = document.getElementById('todoPeriodStart').value;
+            const periodEnd = document.getElementById('todoPeriodEnd').value;
+            const searchQuery = document.getElementById('todoSearch').value.trim().toLowerCase();
+            const sectionFilter = document.getElementById('todoSectionFilter').value;
+
+            events.forEach(ev => {
+                if (sectionFilter !== 'all' && ev.section !== sectionFilter) return;
+                if (periodStart && ev.dateEnd < periodStart) return;
+                if (periodEnd && ev.dateStart > periodEnd) return;
+
+                if (!ev.checklist || ev.checklist.length === 0) return;
+                
+                const evEnd = new Date(ev.dateEnd);
+                const daysUntilEnd = Math.ceil((evEnd - today) / (1000 * 60 * 60 * 24));
+                const isUrgent = daysUntilEnd <= 4 && daysUntilEnd >= 0;
+
+                ev.checklist.forEach((task, taskIdx) => {
+                    if (searchQuery && !task.text.toLowerCase().includes(searchQuery)) return;
+
+                    const item = document.createElement('div');
+                    item.className = 'todo-item' + (isUrgent && !task.done ? ' urgent' : '');
+                    
+                    const progress = ev.checklist.filter(t => t.done).length / ev.checklist.length * 100;
+                    
+                    const taskTitle = searchQuery 
+                        ? highlightText(task.text, searchQuery) 
+                        : escapeHtml(task.text);
+                    
+                    item.innerHTML = `
+                        <div class="todo-item-header">
+                            <div class="todo-item-title" onclick="toggleTodoTask(${ev.id}, ${taskIdx})" style="cursor:pointer; flex:1;">${task.done ? '✅' : '⬜'} ${taskTitle}</div>
+                            <div style="display:flex; align-items:center; gap:8px;">
+                                <div class="todo-item-date ${isUrgent && !task.done ? 'urgent' : ''}">${ev.dateEnd}</div>
+                                <button class="btn-icon delete" onclick="event.stopPropagation(); deleteTodoTask(${ev.id}, ${taskIdx})" title="Удалить задачу">🗑</button>
+                            </div>
+                        </div>
+                        <div class="todo-item-sub" onclick="toggleTodoTask(${ev.id}, ${taskIdx})" style="cursor:pointer;">${ev.name}</div>
+                        <div class="todo-progress">
+                            <div class="todo-progress-bar" style="width: ${progress}%"></div>
+                        </div>
+                    `;
+                    
+                    if (task.done) {
+                        doneList.appendChild(item);
+                        doneCount++;
+                    } else {
+                        pendingList.appendChild(item);
+                        pendingCount++;
+                    }
+                });
+            });
+
+            document.getElementById('todoPendingCount').innerText = pendingCount;
+            document.getElementById('todoDoneCount').innerText = doneCount;
+
+            if (pendingCount === 0 && doneCount === 0) {
+                pendingList.innerHTML = '<div class="todo-empty">Нет задач по выбранным фильтрам</div>';
+                doneList.innerHTML = '<div class="todo-empty">Нет задач по выбранным фильтрам</div>';
+            }
+        } catch (e) {
+            console.error('Ошибка в renderTodo:', e);
+        }
+    }
+
+    function toggleTodoTask(eventId, taskIdx) {
+        const ev = events.find(e => e.id === eventId);
+        if (ev && ev.checklist[taskIdx]) {
+            ev.checklist[taskIdx].done = !ev.checklist[taskIdx].done;
+            renderTodo();
+        }
+    }
+
+    function deleteTodoTask(eventId, taskIdx) {
+        if (!confirm('Удалить эту задачу из чек-листа события?')) return;
+        const ev = events.find(e => e.id === eventId);
+        if (ev && ev.checklist) {
+            ev.checklist.splice(taskIdx, 1);
+            renderTodo();
+            showToast('Задача удалена', 'success');
+        }
+    }
+
+    function renderResults() {
+        try {
+            const tbody = document.getElementById('resultsBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            
+            const completedEvents = events.filter(ev => ev.status === 'Выполнен');
+            
+            if (completedEvents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--text-light); padding:20px;">Нет выполненных событий</td></tr>';
+                return;
+            }
+
+            completedEvents.forEach(ev => {
+                const row = document.createElement('tr');
+                const participatingText = ev.participating 
+                    ? '<span class="participating-yes">✓ Участвуем</span>' 
+                    : '<span class="participating-no">✗ Не участвуем</span>';
+                row.innerHTML = `
+                    <td><strong>${ev.name}</strong><br><span style="font-size:0.7rem; color:var(--text-light);">${ev.role || ''}</span></td>
+                    <td style="font-size:0.75rem; color:var(--text-main);">${ev.location || '—'}</td>
+                    <td>${categories[ev.section].subcategories.find(s => s === ev.subcategory) || ev.subcategory}</td>
+                    <td>${ev.dateStart} — ${ev.dateEnd}</td>
+                    <td>${participatingText}</td>
+                    <td>${parseInt(ev.budget).toLocaleString('ru-RU')} ₽</td>
+                    <td><div class="editable-cell" contenteditable="true" onblur="updateResult(${ev.id}, 'results', this.innerText)">${ev.results || 'Добавить...'}</div></td>
+                    <td><div class="editable-cell" contenteditable="true" onblur="updateResult(${ev.id}, 'comment', this.innerText)" style="background:#f0f9ff; border-color:#93c5fd;">${ev.comment || 'Добавить...'}</div></td>
+                `;
+                tbody.appendChild(row);
+            });
+        } catch (e) {
+            console.error('Ошибка в renderResults:', e);
+        }
+    }
+
+    function updateResult(id, field, value) {
+        const ev = events.find(e => e.id === id);
+        if (ev) ev[field] = value.trim();
+    }
+
+    function exportToCSV() {
+        let csv = ['Раздел;Подкатегория;Название;Начало;Окончание;Место;Роль;Цель;Участвуем;Что готовим;Бюджет;Статус;Итоги;Комментарий'];
+        events.forEach(ev => {
+            const checklistText = (ev.checklist || []).map(t => `${t.text}${t.done ? ' [✓]' : ''}`).join(' | ');
+            const row = [`"${categories[ev.section].name}"`, `"${ev.subcategory}"`, `"${ev.name}"`, `"${ev.dateStart}"`, `"${ev.dateEnd}"`, `"${(ev.location || '').replace(/"/g, '""')}"`, `"${(ev.role || '').replace(/"/g, '""')}"`, `"${ev.goal}"`, `"${ev.participating ? 'Да' : 'Нет'}"`, `"${checklistText.replace(/"/g, '""')}"`, `"${ev.budget}"`, `"${ev.status}"`, `"${(ev.results || '').replace(/"/g, '""')}"`, `"${(ev.comment || '').replace(/"/g, '""')}"`];
+            csv.push(row.join(';'));
+        });
+        
+        const csvFile = new Blob(["\uFEFF" + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const downloadLink = document.createElement('a');
+        downloadLink.download = 'Decortier_Gantt_Plan_2027.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = 'none';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+    }
+
+    document.getElementById('modalOverlay').addEventListener('click', function(e) {
+        if (e.target === this) closeModal();
+    });
+
+    updateSubcategoryFilter();
+    renderGantt();
+    renderResults();
+    renderTodo();
+</script>
+
+</body>
+</html>
