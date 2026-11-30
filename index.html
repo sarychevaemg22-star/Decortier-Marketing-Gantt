@@ -69,7 +69,9 @@
         .gantt-grid { display: grid; grid-template-columns: 320px repeat(31, 32px) 100px; min-width: max-content; }
         
         .g-cell { height: 52px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font-size: 0.7rem; display: flex; align-items: center; justify-content: center; color: var(--text-light); padding: 0 4px; }
-        .g-cell.header { font-weight: 700; color: var(--primary); background: #f8fafc; position: sticky; top: 0; z-index: 10; height: 26px; }
+        .g-cell.header { font-weight: 700; color: var(--primary); background: #f8fafc; position: sticky; top: 0; z-index: 10; height: 22px; }
+        .g-cell.header-day { height: 20px; font-size: 0.6rem; font-weight: 600; color: var(--text-light); background: #f8fafc; position: sticky; top: 22px; z-index: 10; }
+        .g-cell.header-day.weekend { color: #dc2626; font-weight: 700; }
         .g-cell.name-col { justify-content: flex-start; padding-left: 10px; font-weight: 600; color: var(--primary); position: sticky; left: 0; background: white; z-index: 5; border-right: 2px solid var(--border); font-size: 0.75rem; overflow: hidden; }
         .g-cell.header.name-col { z-index: 15; background: #f1f5f9; }
         .g-cell.budget-col { justify-content: flex-end; padding-right: 8px; font-weight: 600; color: var(--primary); font-size: 0.7rem; border-right: none; }
@@ -658,6 +660,7 @@
             const grid = document.getElementById('ganttGrid');
             
             const monthNames = ["", "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь", "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+            const dayNames = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
             
             if (month === 'all') {
                 document.getElementById('ganttTitle').innerText = `${year} год (все месяцы)`;
@@ -673,6 +676,8 @@
             grid.appendChild(nameHeader);
 
             const daysInMonth = month === 'all' ? 31 : new Date(year, parseInt(month), 0).getDate();
+            
+            // Первая строка - числа
             for (let i = 1; i <= 31; i++) {
                 const dayHeader = document.createElement('div');
                 dayHeader.className = 'g-cell header';
@@ -680,6 +685,27 @@
                 if (i > daysInMonth) dayHeader.style.opacity = '0.3';
                 grid.appendChild(dayHeader);
             }
+            
+            // Вторая строка - дни недели
+            for (let i = 1; i <= 31; i++) {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'g-cell header-day';
+                
+                if (i <= daysInMonth) {
+                    const currentDate = new Date(year, (month === 'all' ? 0 : parseInt(month) - 1), i);
+                    const dayOfWeek = currentDate.getDay();
+                    dayHeader.innerText = dayNames[dayOfWeek];
+                    
+                    if (dayOfWeek === 0 || dayOfWeek === 6) {
+                        dayHeader.classList.add('weekend');
+                    }
+                } else {
+                    dayHeader.style.opacity = '0.3';
+                }
+                
+                grid.appendChild(dayHeader);
+            }
+            
             const budgetHeader = document.createElement('div');
             budgetHeader.className = 'g-cell header budget-col';
             budgetHeader.innerText = 'Бюджет';
